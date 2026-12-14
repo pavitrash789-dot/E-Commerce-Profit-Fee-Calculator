@@ -1,86 +1,99 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_NAME } from '../config/site';
 import { CHANNELS, GATEWAYS, GST_DATA, SHIPPING_DATA } from '../lib/providers';
 ---
 
 <BaseLayout
-  title="Methodology & Data Sources | India E-Com Profit"
-  description="Exact formulas, GST treatment, return cost math, and verified/UNVERIFIED official fee data sources used by the calculator."
+  title={`Methodology & data sources | ${SITE_NAME}`}
+  description="Exact formulas, GST treatment, return cost math, settlement reconciliation, and verified official fee data sources."
   canonicalPath="/methodology"
 >
   <article class="mx-auto max-w-5xl px-4 py-10 sm:px-6 space-y-10">
     <header class="max-w-3xl">
-      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-zinc-50">
-        Calculation Methodology &amp; Official Data Sources
+      <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-[#16213A] dark:text-[#EDF2F7]">
+        Calculation methodology &amp; official data sources
       </h1>
-      <p class="mt-2 text-sm sm:text-base leading-relaxed text-slate-600 dark:text-zinc-400">
-        All calculations are pure functions tested with Vitest. Below are the exact modeling assumptions and the source record for every fee and GST figure in <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs dark:bg-zinc-800">src/data/*.json</code>.
+      <p class="mt-2 text-sm sm:text-base leading-relaxed text-[#4D5972] dark:text-[#9AA7BD]">
+        All calculations are pure TypeScript functions unit-tested with Vitest. Below are the exact formulas and the verified or indicative source record for every figure in <code class="rounded-[4px] bg-[#F8F9FB] px-1.5 py-0.5 text-xs border border-[#D9DEE7] dark:bg-[#151F30] dark:border-[#27344D]">src/data/*.json</code>.
       </p>
     </header>
 
-    <section class="rounded-xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900 space-y-3 text-sm text-slate-600 dark:text-zinc-400">
-      <h2 class="text-base font-semibold text-slate-900 dark:text-zinc-100">Key Modeling Assumptions</h2>
-      <ul class="list-disc pl-5 space-y-2">
-        <li><strong>GST Inclusive vs Exclusive:</strong> Gateway and channel percentage fees are applied to the gross checkout total paid by the customer, while Net Profit is measured against ex-GST taxable revenue (since output GST is remitted to the government).</li>
-        <li><strong>18% GST on Fees:</strong> Platform subscriptions, 3rd-party transaction fees, marketplace fees, and payment gateway MDR all attract 18% GST in India. The calculator includes this 18% GST inside total fees by default so cash outflow is never underestimated (GST-registered sellers who claim ITC can inspect the separate GST-on-fees line or set GST on fees to 0% in Overrides).</li>
-        <li><strong>Return / RTO Economics:</strong> On returned orders, forward shipping, packaging, ad spend, and reverse shipping are treated as lost costs, while product COGS is assumed restocked (if you experience damaged stock on returns, include that average loss per order in COGS or reverse shipping).</li>
-      </ul>
+    <section class="border-t border-[#D9DEE7] pt-8 dark:border-[#27344D] space-y-4">
+      <h2 class="text-lg font-semibold text-[#16213A] dark:text-[#EDF2F7]">Core formulas</h2>
+      <dl class="grid gap-5 md:grid-cols-2 text-sm leading-relaxed">
+        <div>
+          <dt class="font-semibold text-[#16213A] dark:text-[#EDF2F7]">1. Net revenue (ex-GST)</dt>
+          <dd class="mt-1 text-[#4D5972] dark:text-[#9AA7BD]">
+            GST inclusive: <code class="text-xs">Selling price ÷ (1 + GST%)</code>. GST exclusive: <code class="text-xs">Selling price</code> (and checkout total is <code class="text-xs">Selling price × (1 + GST%)</code>). Variable percentage fees apply on the checkout total.
+          </dd>
+        </div>
+        <div>
+          <dt class="font-semibold text-[#16213A] dark:text-[#EDF2F7]">2. Platform &amp; gateway fees (incl. 18% fee GST)</dt>
+          <dd class="mt-1 text-[#4D5972] dark:text-[#9AA7BD]">
+            <code class="text-xs">[(Channel% + Gateway%) × Checkout price + Fixed fees] × (1 + Fee GST%)</code> on retained orders, plus <code class="text-xs">Monthly plan fee × (1 + Fee GST%)</code>.
+          </dd>
+        </div>
+        <div>
+          <dt class="font-semibold text-[#16213A] dark:text-[#EDF2F7]">3. Return / RTO costs</dt>
+          <dd class="mt-1 text-[#4D5972] dark:text-[#9AA7BD]">
+            <code class="text-xs">Return rate × (Forward shipping + Packaging + Ad spend + Reverse shipping)</code>. Product COGS on returned orders is assumed restocked.
+          </dd>
+        </div>
+        <div>
+          <dt class="font-semibold text-[#16213A] dark:text-[#EDF2F7]">4. Break-even &amp; settlement rounding</dt>
+          <dd class="mt-1 text-[#4D5972] dark:text-[#9AA7BD]">
+            Break-even ad spend equals <code class="text-xs">Current ad spend + Net profit/order</code>. Displayed settlement rows are integer-reconciled via largest-remainder apportionment so <code class="text-xs">Customer payment − Σ Deductions === Profit</code> exactly.
+          </dd>
+        </div>
+      </dl>
     </section>
 
-    <section class="rounded-xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900 overflow-x-auto">
-      <h2 class="text-base font-semibold text-slate-900 dark:text-zinc-100">
-        Channel &amp; Payment Gateway Data Sources
+    <section class="border-t border-[#D9DEE7] pt-8 dark:border-[#27344D] overflow-x-auto">
+      <h2 class="text-lg font-semibold text-[#16213A] dark:text-[#EDF2F7]">
+        Channel &amp; payment gateway data sources
       </h2>
-      <table class="mt-4 w-full text-left text-xs sm:text-sm">
+      <table class="mt-4 w-full text-left text-xs sm:text-sm tabular-nums">
         <thead>
-          <tr class="border-b border-slate-200 text-slate-500 dark:border-zinc-800 dark:text-zinc-400">
+          <tr class="border-b border-[#D9DEE7] text-[#4D5972] dark:border-[#27344D] dark:text-[#9AA7BD]">
             <th class="py-2 pr-3 font-medium">Provider</th>
-            <th class="py-2 px-3 font-medium">Variable Rate</th>
-            <th class="py-2 px-3 font-medium">Fixed / Monthly</th>
+            <th class="py-2 px-3 font-medium">Variable rate</th>
+            <th class="py-2 px-3 font-medium">Fixed / monthly</th>
             <th class="py-2 px-3 font-medium">Status</th>
-            <th class="py-2 pl-3 font-medium">Verified Source</th>
+            <th class="py-2 pl-3 font-medium">Source</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-slate-100 dark:divide-zinc-800">
-          {CHANNELS.map((ch) => (
-            <tr>
-              <td class="py-2.5 pr-3 font-medium text-slate-900 dark:text-zinc-100">{ch.name}</td>
-              <td class="py-2.5 px-3 tabular-nums">{ch.commission_pct.value}%</td>
-              <td class="py-2.5 px-3 tabular-nums">₹{ch.fixed_fee_per_order.value}/order · ₹{ch.monthly_fee_inr.value}/mo</td>
-              <td class="py-2.5 px-3">
-                <span class:list={[
-                  'rounded px-1.5 py-0.5 text-[10px] font-semibold',
-                  ch.commission_pct.verification_status === 'VERIFIED' && ch.monthly_fee_inr.verification_status === 'VERIFIED'
-                    ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
-                    : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300',
-                ]}>
-                  {ch.commission_pct.verification_status === 'VERIFIED' && ch.monthly_fee_inr.verification_status === 'VERIFIED' ? 'VERIFIED' : 'UNVERIFIED'}
-                </span>
-              </td>
-              <td class="py-2.5 pl-3 text-xs">
-                <a href={ch.commission_pct.source_url} target="_blank" rel="noopener noreferrer" class="text-indigo-700 hover:underline dark:text-indigo-400">
-                  Source ({ch.commission_pct.last_verified})
-                </a>
-              </td>
-            </tr>
-          ))}
+        <tbody class="divide-y divide-[#D9DEE7] dark:divide-[#27344D]">
+          {CHANNELS.map((ch) => {
+            const isVerified =
+              ch.commission_pct.verification_status === 'VERIFIED' &&
+              ch.monthly_fee_inr.verification_status === 'VERIFIED';
+            return (
+              <tr>
+                <td class="py-2.5 pr-3 font-medium text-[#16213A] dark:text-[#EDF2F7]">{ch.name}</td>
+                <td class="py-2.5 px-3">{ch.commission_pct.value}%</td>
+                <td class="py-2.5 px-3">₹{ch.fixed_fee_per_order.value}/order · ₹{ch.monthly_fee_inr.value}/mo</td>
+                <td class="py-2.5 px-3 text-xs text-[#4D5972] dark:text-[#9AA7BD]">
+                  {isVerified ? 'Verified' : 'Estimated (UNVERIFIED)'}
+                </td>
+                <td class="py-2.5 pl-3 text-xs">
+                  <a href={ch.commission_pct.source_url} target="_blank" rel="noopener noreferrer" class="text-[#1F4FD8] hover:underline dark:text-[#5B8DEF]">
+                    Source ({ch.commission_pct.last_verified})
+                  </a>
+                </td>
+              </tr>
+            );
+          })}
           {GATEWAYS.map((gw) => (
             <tr>
-              <td class="py-2.5 pr-3 font-medium text-slate-900 dark:text-zinc-100">{gw.name}</td>
-              <td class="py-2.5 px-3 tabular-nums">{gw.fee_pct.value}%</td>
-              <td class="py-2.5 px-3 tabular-nums">₹{gw.fixed_fee_inr.value}/order · ₹0/mo</td>
-              <td class="py-2.5 px-3">
-                <span class:list={[
-                  'rounded px-1.5 py-0.5 text-[10px] font-semibold',
-                  gw.fee_pct.verification_status === 'VERIFIED'
-                    ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
-                    : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300',
-                ]}>
-                  {gw.fee_pct.verification_status}
-                </span>
+              <td class="py-2.5 pr-3 font-medium text-[#16213A] dark:text-[#EDF2F7]">{gw.name}</td>
+              <td class="py-2.5 px-3">{gw.fee_pct.value}%</td>
+              <td class="py-2.5 px-3">₹{gw.fixed_fee_inr.value}/order · ₹0/mo</td>
+              <td class="py-2.5 px-3 text-xs text-[#4D5972] dark:text-[#9AA7BD]">
+                {gw.fee_pct.verification_status === 'VERIFIED' ? 'Verified' : 'Estimated (UNVERIFIED)'}
               </td>
               <td class="py-2.5 pl-3 text-xs">
-                <a href={gw.fee_pct.source_url} target="_blank" rel="noopener noreferrer" class="text-indigo-700 hover:underline dark:text-indigo-400">
+                <a href={gw.fee_pct.source_url} target="_blank" rel="noopener noreferrer" class="text-[#1F4FD8] hover:underline dark:text-[#5B8DEF]">
                   Source ({gw.fee_pct.last_verified})
                 </a>
               </td>
@@ -88,8 +101,8 @@ import { CHANNELS, GATEWAYS, GST_DATA, SHIPPING_DATA } from '../lib/providers';
           ))}
         </tbody>
       </table>
-      <p class="mt-4 text-xs text-slate-500 dark:text-zinc-400">
-        GST rates verified against <a href={GST_DATA.fee_gst_rate.source_url} target="_blank" rel="noopener noreferrer" class="underline">{GST_DATA.fee_gst_rate.source_url}</a> ({GST_DATA.fee_gst_rate.last_verified}). Logistics references: {SHIPPING_DATA.couriers.map((c) => c.name).join(', ')}.
+      <p class="mt-4 text-xs text-[#4D5972] dark:text-[#9AA7BD]">
+        GST rates verified against <a href={GST_DATA.fee_gst_rate.source_url} target="_blank" rel="noopener noreferrer" class="text-[#1F4FD8] hover:underline dark:text-[#5B8DEF]">{GST_DATA.fee_gst_rate.source_url}</a> ({GST_DATA.fee_gst_rate.last_verified}). Courier references: {SHIPPING_DATA.couriers.map((c) => c.name).join(', ')}.
       </p>
     </section>
   </article>

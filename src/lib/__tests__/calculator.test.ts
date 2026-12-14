@@ -105,12 +105,14 @@ describe('calculateProfit', () => {
       sellingPrice: res.breakEvenSellingPrice!,
     });
     expect(atBreakEvenPrice.perShippedOrder.netProfit).toBeCloseTo(0, 2);
+    expect(atBreakEvenPrice.isLoss).toBe(false);
 
     const atBreakEvenAd = calculateProfit({
       ...DEFAULT_INPUTS,
       adSpendPerOrder: res.breakEvenAdSpend!,
     });
     expect(atBreakEvenAd.perShippedOrder.netProfit).toBeCloseTo(0, 2);
+    expect(atBreakEvenAd.isLoss).toBe(false);
   });
 
   it('allows overriding default fees and flags unverified defaults properly', () => {
@@ -147,6 +149,7 @@ describe('calculateProfit', () => {
       unitsPerMonth: 0,
     });
     expect(zeroUnitsOwnSite.monthly.netProfit).toBe(0);
+    expect(zeroUnitsOwnSite.isLoss).toBe(false);
 
     const negativeInputs = calculateProfit({
       ...DEFAULT_INPUTS,

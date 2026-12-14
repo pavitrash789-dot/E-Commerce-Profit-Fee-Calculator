@@ -84,9 +84,27 @@ export function resolveEffectiveFeeRates(
     'Channel fixed fee',
     warnings
   );
+  const defaultMonthlyFee =
+    inputs.channel === 'own_website' &&
+    inputs.overrides?.ownWebsiteUpkeepMonthly !== null &&
+    inputs.overrides?.ownWebsiteUpkeepMonthly !== undefined &&
+    Number.isFinite(inputs.overrides.ownWebsiteUpkeepMonthly)
+      ? clampNonNegative(
+          inputs.overrides.ownWebsiteUpkeepMonthly,
+          'Own website hosting & upkeep',
+          warnings
+        )
+      : channel.monthly_fee_inr.value;
+
+  const hasCustomOwnUpkeep =
+    inputs.channel === 'own_website' &&
+    inputs.overrides?.ownWebsiteUpkeepMonthly !== null &&
+    inputs.overrides?.ownWebsiteUpkeepMonthly !== undefined &&
+    Number.isFinite(inputs.overrides.ownWebsiteUpkeepMonthly);
+
   const monthlyFee = resolveOverride(
     inputs.overrides?.monthlyPlatformFee,
-    channel.monthly_fee_inr.value,
+    defaultMonthlyFee,
     'Monthly platform fee',
     warnings
   );
@@ -127,6 +145,7 @@ export function resolveEffectiveFeeRates(
     (!channelFixed.isOverridden &&
       channel.fixed_fee_per_order.verification_status === 'UNVERIFIED') ||
     (!monthlyFee.isOverridden &&
+      !hasCustomOwnUpkeep &&
       channel.monthly_fee_inr.verification_status === 'UNVERIFIED');
 
   const unverifiedGatewayUsed =
@@ -310,7 +329,9 @@ export function calculateProfit(rawInputs: CalculatorInputs): CalculatorResult {
     retainedShare > 0 ? Math.max(0, netProfitPerOrder + adSpendPerOrder) : null;
 
   const isLoss =
-    unitsPerMonth > 0 ? monthlyNetProfit < -0.005 : netProfitPerOrder < -0.005;
+    unitsPerMonth > 0
+      ? Math.round(monthlyNetProfit) < 0
+      : Math.round(netProfitPerOrder) < 0;
 
   return {
     sanitizedInputs,

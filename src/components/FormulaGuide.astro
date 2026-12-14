@@ -1,131 +1,140 @@
 ---
 import { calculateProfit, DEFAULT_INPUTS } from '../lib/calculator';
 import { formatINR, formatPercent } from '../lib/format';
+import { buildSettlementStatement } from '../lib/settlement';
 
 const worked = calculateProfit(DEFAULT_INPUTS);
+const workedStmt = buildSettlementStatement(worked, 'monthly');
 
 export const homeFaqs = [
   {
-    q: 'Why does GST apply on payment gateway and Shopify fees?',
-    a: 'Under Indian GST law, payment aggregators, marketplaces, and software platforms charge 18% GST on their service fee invoice (not on your full order value). For example, a 2% gateway fee on a ₹1,000 order is ₹20 + ₹3.60 (18% GST) = ₹23.60 (2.36% effective). If your business is GST-registered, you can usually claim this 18% fee GST as Input Tax Credit (ITC).',
+    q: 'Why does 18% GST apply on payment gateway and Shopify fees?',
+    a: 'Under Indian GST law, payment gateways, marketplaces, and software platforms charge 18% GST on their service fee invoice (not on your full order value). For example, a 2% gateway fee on ₹1,000 is ₹20 + ₹3.60 (18% GST) = ₹23.60. GST-registered sellers can usually claim this 18% fee GST as Input Tax Credit.',
   },
   {
-    q: 'How is the cost of returns (RTO) calculated?',
-    a: 'When an order is returned or marked RTO, you lose the forward shipping, packaging, and ad spend already spent to acquire and dispatch that order, plus any reverse/RTO shipping fee charged by your courier. Returned inventory is assumed resalable in the default formula; if items are damaged on return, add that buffer to product cost or reverse shipping.',
+    q: 'How is the cost of returns calculated?',
+    a: 'For returned or RTO orders, you lose the forward shipping, packaging, and ad spend already spent on those orders, plus any reverse shipping fee. Returned product stock is assumed resalable by default; if items get damaged on return, add that average buffer to product cost or reverse shipping.',
   },
   {
-    q: 'What is the difference between GST-inclusive and GST-exclusive pricing?',
-    a: 'With GST-inclusive pricing, ₹999 at 18% GST means the customer pays ₹999 total: ₹846.61 is your taxable net revenue and ₹152.39 is output GST remitted to the government. With GST-exclusive pricing, ₹999 is your net revenue and 18% GST (₹179.82) is added at checkout so the customer pays ₹1,178.82. Payment gateway fees apply on the total checkout amount.',
+    q: 'What is the difference between GST-inclusive and GST-exclusive prices?',
+    a: 'With GST-inclusive pricing, ₹999 at 18% GST means the buyer pays ₹999 total: ₹846.61 is your taxable net revenue and ₹152.39 is output GST remitted to the government. With GST-exclusive pricing, ₹999 is your net revenue and 18% GST (₹179.82) is added at checkout so the buyer pays ₹1,178.82. Gateway percentage fees apply on the checkout total.',
   },
   {
-    q: 'Why are some Amazon or gateway rates marked UNVERIFIED?',
-    a: 'Amazon India referral fees depend on exact sub-category (0% on eligible sub-₹1,000 products, 2%–15%+ above), closing fees depend on price band, and courier rates depend on pincode zones and volumetric weight. Rather than inventing a universal fee, any indicative default is marked UNVERIFIED so you can override it with your exact rate card.',
+    q: 'Why does Own Website show "Add upkeep cost" instead of savings?',
+    a: 'A self-hosted store charges ₹0 per-order platform fee, but still requires hosting, domain, SSL, and plugin/developer upkeep. Until you enter your monthly hosting and upkeep cost under Advanced fees, we do not claim savings against hosted plans.',
   },
   {
-    q: 'How are the 3 cheapest providers ranked?',
-    a: 'Providers are ranked strictly by lowest total monthly cost to you (sum of platform fees, payment gateway fees, 18% fee GST, and your order costs) for your exact selling price and monthly volume—never by affiliate commission.',
+    q: 'Why are some gateway or Amazon rates marked as estimated?',
+    a: 'Amazon India referral fees depend on sub-category (0% on eligible sub-₹1,000 items, 2%–15%+ above), closing fees depend on price band, and courier rates depend on pincode zones. Any indicative default can be overridden under Advanced fees.',
   },
 ];
 ---
 
 <section
-  aria-labelledby="formula-guide-heading"
-  class="mx-auto max-w-6xl px-4 pb-12 sm:px-6 space-y-12"
+  aria-labelledby="worked-example-heading"
+  class="mx-auto max-w-6xl px-4 pb-14 sm:px-6 space-y-12"
 >
-  <div class="border-t border-slate-200 pt-10 dark:border-zinc-800">
-    <h2 id="formula-guide-heading" class="text-xl font-bold tracking-tight text-slate-900 dark:text-zinc-50">
-      How Profit, GST &amp; Return Costs Are Calculated
-    </h2>
-    <p class="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-zinc-400">
-      Every figure updates live in your browser using transparent unit-economics formulas designed for Indian GST and D2C/marketplace fee structures.
-    </p>
-
-    <div class="mt-6 grid gap-6 lg:grid-cols-2">
-      <!-- Formula Breakdown -->
-      <div class="rounded-xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
-        <h3 class="text-base font-semibold text-slate-900 dark:text-zinc-100">
-          Core Formulas
-        </h3>
-        <dl class="mt-4 space-y-3 text-xs sm:text-sm leading-relaxed">
-          <div>
-            <dt class="font-semibold text-slate-800 dark:text-zinc-200">1. Net Revenue (ex-GST)</dt>
-            <dd class="mt-0.5 text-slate-600 dark:text-zinc-400">
-              Inclusive: <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs dark:bg-zinc-800">Selling Price ÷ (1 + GST%)</code> · Exclusive: <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs dark:bg-zinc-800">Selling Price</code>
-            </dd>
-          </div>
-          <div>
-            <dt class="font-semibold text-slate-800 dark:text-zinc-200">2. Platform &amp; Gateway Fees (incl. 18% GST)</dt>
-            <dd class="mt-0.5 text-slate-600 dark:text-zinc-400">
-              <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs dark:bg-zinc-800">(Channel % + Gateway %) × Checkout Price + Fixed Fees</code>, then multiplied by <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs dark:bg-zinc-800">1.18</code> for 18% GST on fees.
-            </dd>
-          </div>
-          <div>
-            <dt class="font-semibold text-slate-800 dark:text-zinc-200">3. Return / RTO Cost per Shipped Order</dt>
-            <dd class="mt-0.5 text-slate-600 dark:text-zinc-400">
-              <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs dark:bg-zinc-800">Return Rate × (Forward Shipping + Packaging + Ad Spend + Reverse Shipping)</code>
-            </dd>
-          </div>
-          <div>
-            <dt class="font-semibold text-slate-800 dark:text-zinc-200">4. Net Profit &amp; Break-Even</dt>
-            <dd class="mt-0.5 text-slate-600 dark:text-zinc-400">
-              <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs dark:bg-zinc-800">Retained Net Revenue − (Retained COGS + Fees + Kept Ship/Pack/Ads + Return Cost)</code>. Break-even ad spend equals <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs dark:bg-zinc-800">Current Ad Spend + Net Profit/Order</code>.
-            </dd>
-          </div>
-        </dl>
-      </div>
-
-      <!-- Worked Example -->
-      <div class="rounded-xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
-        <h3 class="text-base font-semibold text-slate-900 dark:text-zinc-100">
-          Worked Example: ₹999 Product on Shopify Basic + Razorpay
-        </h3>
-        <p class="mt-1 text-xs text-slate-600 dark:text-zinc-400">
-          150 orders/month, ₹300 COGS, ₹60 shipping, ₹15 packaging, ₹120 ads/order, 12% return rate, 18% GST-inclusive.
+  <!-- Short complete worked example -->
+  <div class="border-t border-[#D9DEE7] pt-10 dark:border-[#27344D]">
+    <div class="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
+      <div>
+        <h2 id="worked-example-heading" class="text-lg font-semibold text-[#16213A] dark:text-[#EDF2F7]">
+          Worked example: ₹999 order on Shopify Basic + Razorpay
+        </h2>
+        <p class="mt-1 text-sm text-[#4D5972] dark:text-[#9AA7BD]">
+          150 shipped orders/month, 12% returns (132 kept, 18 returned), ₹300 COGS, ₹60 shipping, ₹15 packaging, ₹120 ads, 18% GST inclusive.
         </p>
-
-        <ul class="mt-4 space-y-2 text-xs sm:text-sm tabular-nums text-slate-700 dark:text-zinc-300">
-          <li class="flex justify-between gap-4 border-b border-slate-100 pb-1.5 dark:border-zinc-800">
-            <span>Net revenue per kept order (₹999 ÷ 1.18)</span>
-            <span class="font-medium">{formatINR(worked.netRevenueExGstPerRetainedOrder)}</span>
-          </li>
-          <li class="flex justify-between gap-4 border-b border-slate-100 pb-1.5 dark:border-zinc-800">
-            <span>Retained revenue across 88% kept orders</span>
-            <span class="font-medium">{formatINR(worked.perShippedOrder.retainedRevenueExGst)} / order</span>
-          </li>
-          <li class="flex justify-between gap-4 border-b border-slate-100 pb-1.5 dark:border-zinc-800">
-            <span>Shopify (2% + ₹1,499/mo) + Razorpay (2%) + 18% fee GST</span>
-            <span class="font-medium">{formatINR(worked.perShippedOrder.totalFeesInclGst)} / order</span>
-          </li>
-          <li class="flex justify-between gap-4 border-b border-slate-100 pb-1.5 dark:border-zinc-800">
-            <span>Return drag (12% × ₹255 wasted ship/pack/ads/RTO)</span>
-            <span class="font-medium">{formatINR(worked.perShippedOrder.returnCost)} / order</span>
-          </li>
-          <li class="flex justify-between gap-4 pt-1 font-semibold text-slate-900 dark:text-zinc-100">
-            <span>Real Net Profit</span>
-            <span class="text-emerald-700 dark:text-emerald-400">
-              {formatINR(worked.perShippedOrder.netProfit)}/order ({formatINR(worked.monthly.netProfit)}/mo · {formatPercent(worked.marginPct, 1)})
-            </span>
-          </li>
-        </ul>
       </div>
+      <a
+        href="/methodology"
+        class="text-xs font-medium text-[#1F4FD8] hover:underline dark:text-[#5B8DEF] shrink-0"
+      >
+        Full formulas &amp; data sources →
+      </a>
+    </div>
+
+    <div class="mt-5 max-w-2xl overflow-x-auto">
+      <table class="w-full text-left text-xs sm:text-sm tabular-nums">
+        <thead>
+          <tr class="border-y border-[#D9DEE7] bg-[#F7F9FC] text-[#4D5972] dark:border-[#27344D] dark:bg-[#151F30] dark:text-[#9AA7BD]">
+            <th class="py-2 pl-2 pr-4 font-medium">Step</th>
+            <th class="py-2 px-3 font-medium">Calculation</th>
+            <th class="py-2 pl-3 pr-2 font-medium text-right whitespace-nowrap">Monthly</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#D9DEE7] dark:divide-[#27344D]">
+          <tr>
+            <td class="py-2 pr-4 font-medium text-[#16213A] dark:text-[#EDF2F7]">1. Customer payment</td>
+            <td class="py-2 px-3 text-[#4D5972] dark:text-[#9AA7BD]">150 orders × ₹999</td>
+            <td class="py-2 pl-3 text-right font-medium">{formatINR(workedStmt.rows[0]!.amount)}</td>
+          </tr>
+          <tr>
+            <td class="py-2 pr-4 text-[#16213A] dark:text-[#EDF2F7]">2. Returned sales</td>
+            <td class="py-2 px-3 text-[#4D5972] dark:text-[#9AA7BD]">18 returned orders (12%) × ₹999</td>
+            <td class="py-2 pl-3 text-right">−{formatINR(workedStmt.rows[1]!.amount)}</td>
+          </tr>
+          <tr>
+            <td class="py-2 pr-4 text-[#16213A] dark:text-[#EDF2F7]">3. GST on kept sales</td>
+            <td class="py-2 px-3 text-[#4D5972] dark:text-[#9AA7BD]">132 kept orders × (₹999 − ₹999 ÷ 1.18)</td>
+            <td class="py-2 pl-3 text-right">−{formatINR(workedStmt.rows[2]!.amount)}</td>
+          </tr>
+          <tr>
+            <td class="py-2 pr-4 text-[#16213A] dark:text-[#EDF2F7]">4. Product cost</td>
+            <td class="py-2 px-3 text-[#4D5972] dark:text-[#9AA7BD]">132 kept units × ₹300</td>
+            <td class="py-2 pl-3 text-right">−{formatINR(workedStmt.rows[3]!.amount)}</td>
+          </tr>
+          <tr>
+            <td class="py-2 pr-4 text-[#16213A] dark:text-[#EDF2F7]">5. Fees &amp; 18% fee GST</td>
+            <td class="py-2 px-3 text-[#4D5972] dark:text-[#9AA7BD]">(132 × 4% × ₹999 + ₹1,499 plan) × 1.18</td>
+            <td class="py-2 pl-3 text-right">−{formatINR(workedStmt.rows[4]!.amount)}</td>
+          </tr>
+          <tr>
+            <td class="py-2 pr-4 text-[#16213A] dark:text-[#EDF2F7]">6. Shipping &amp; packaging</td>
+            <td class="py-2 px-3 text-[#4D5972] dark:text-[#9AA7BD]">132 kept orders × (₹60 + ₹15)</td>
+            <td class="py-2 pl-3 text-right">−{formatINR(workedStmt.rows[5]!.amount)}</td>
+          </tr>
+          <tr>
+            <td class="py-2 pr-4 text-[#16213A] dark:text-[#EDF2F7]">7. Ads on kept orders</td>
+            <td class="py-2 px-3 text-[#4D5972] dark:text-[#9AA7BD]">132 kept orders × ₹120</td>
+            <td class="py-2 pl-3 text-right">−{formatINR(workedStmt.rows[6]!.amount)}</td>
+          </tr>
+          <tr>
+            <td class="py-2 pr-4 text-[#16213A] dark:text-[#EDF2F7]">8. Return costs</td>
+            <td class="py-2 px-3 text-[#4D5972] dark:text-[#9AA7BD]">18 returns × (₹60 + ₹15 + ₹120 + ₹60 reverse)</td>
+            <td class="py-2 pl-3 text-right">−{formatINR(workedStmt.rows[7]!.amount)}</td>
+          </tr>
+          <tr class="font-semibold bg-[#F2FBF6] dark:bg-[#10261E]">
+            <td class="py-2.5 pl-2 pr-4 text-[#16213A] dark:text-[#EDF2F7]">9. Net profit</td>
+            <td class="py-2.5 px-3 text-[#4D5972] dark:text-[#9AA7BD] font-normal">
+              {formatINR(worked.perShippedOrder.netProfit)}/shipped order · {formatPercent(worked.marginPct, 1)} margin
+            </td>
+            <td class="py-2.5 pl-3 pr-2 text-right text-[#0F7B4F] dark:text-[#34D399]">
+              {formatINR(workedStmt.rows[8]!.amount)}
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </div>
 
-  <!-- FAQ -->
-  <div>
-    <h2 class="text-xl font-bold tracking-tight text-slate-900 dark:text-zinc-50">
-      Frequently Asked Questions
+  <!-- Single-column FAQ Accordion -->
+  <div class="border-t border-[#D9DEE7] pt-10 dark:border-[#27344D]">
+    <h2 class="text-lg font-semibold text-[#16213A] dark:text-[#EDF2F7]">
+      Frequently asked questions
     </h2>
-    <div class="mt-5 grid gap-4 md:grid-cols-2">
+
+    <div class="mt-4 max-w-3xl divide-y divide-[#D9DEE7] border-y border-[#D9DEE7] dark:divide-[#27344D] dark:border-[#27344D]">
       {homeFaqs.map((item) => (
-        <article class="rounded-xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
-          <h3 class="text-sm font-semibold text-slate-900 dark:text-zinc-100">
-            {item.q}
-          </h3>
-          <p class="mt-2 text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-zinc-400">
+        <details class="group">
+          <summary class="flex cursor-pointer items-center justify-between gap-4 py-3.5 text-sm font-medium text-[#16213A] hover:text-[#1F4FD8] dark:text-[#EDF2F7] dark:hover:text-[#5B8DEF] focus:outline-none focus:ring-2 focus:ring-[#1F4FD8] rounded-[4px] select-none list-none">
+            <span>{item.q}</span>
+            <span class="text-[#4D5972] dark:text-[#9AA7BD] shrink-0 text-base leading-none group-open:hidden" aria-hidden="true">+</span>
+            <span class="text-[#4D5972] dark:text-[#9AA7BD] shrink-0 text-base leading-none hidden group-open:inline" aria-hidden="true">−</span>
+          </summary>
+          <p class="pb-4 text-sm leading-relaxed text-[#4D5972] dark:text-[#9AA7BD]">
             {item.a}
           </p>
-        </article>
+        </details>
       ))}
     </div>
   </div>

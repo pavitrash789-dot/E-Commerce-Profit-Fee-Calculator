@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CompareNav from '../../components/CompareNav.astro';
+import { SITE_NAME } from '../../config/site';
 import { calculateProfit, DEFAULT_INPUTS } from '../../lib/calculator';
 import { formatINR, formatPercent } from '../../lib/format';
 import { getChannelById } from '../../lib/providers';
@@ -9,7 +10,6 @@ import { serializeInputsToQuery } from '../../lib/urlState';
 const amazonEasy = getChannelById('amazon_easy_ship');
 const shopifyBasic = getChannelById('shopify_basic');
 
-// Compare ₹899 product (eligible 0% referral scenario vs 10% UNVERIFIED estimate) vs Shopify Basic with ₹150 D2C ads
 const amazonZeroRef = calculateProfit({
   ...DEFAULT_INPUTS,
   sellingPrice: 899,
@@ -37,100 +37,94 @@ const shopifyQs = serializeInputsToQuery({ ...DEFAULT_INPUTS, channel: 'shopify_
 ---
 
 <BaseLayout
-  title="Amazon India vs Shopify Fees (2026) | Marketplace vs D2C Profit"
-  description="Compare Amazon India referral, closing, and Easy Ship fees against Shopify subscription, gateway MDR, and Meta/Google ad spend per order."
+  title={`Amazon India vs Shopify fees | ${SITE_NAME}`}
+  description="Compare Amazon India referral, closing, and Easy Ship fees against Shopify subscription, gateway MDR, and D2C ad spend per order."
   canonicalPath="/compare/amazon-india-vs-shopify"
 >
   <article class="mx-auto max-w-5xl px-4 py-8 sm:px-6 space-y-8">
     <CompareNav currentSlug="amazon-india-vs-shopify" />
 
     <header class="max-w-3xl">
-      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-zinc-50">
-        Amazon India vs Shopify India: Fees vs Customer Acquisition
+      <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-[#16213A] dark:text-[#EDF2F7]">
+        Amazon India vs Shopify India: fees vs customer acquisition
       </h1>
-      <p class="mt-2 text-sm sm:text-base leading-relaxed text-slate-600 dark:text-zinc-400">
-        Comparing Amazon India and Shopify on platform fee percentage alone is misleading. Amazon takes a higher per-order cut (referral + closing + weight handling, all +18% GST) in exchange for high-intent marketplace search traffic, while Shopify takes lower transaction fees (+ gateway MDR) but shifts 100% of traffic acquisition (Meta/Google ads) onto you.
+      <p class="mt-2 text-sm sm:text-base leading-relaxed text-[#4D5972] dark:text-[#9AA7BD]">
+        Amazon takes a higher per-order marketplace fee (referral + closing + weight handling, all +18% GST) in exchange for built-in search demand, while Shopify charges lower transaction fees (+ gateway MDR) but requires you to buy 100% of traffic through ads.
       </p>
     </header>
 
-    <section class="rounded-xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900 overflow-x-auto">
-      <h2 class="text-base font-semibold text-slate-900 dark:text-zinc-100">
-        Fee Architecture Side-by-Side
+    <section class="border-t border-[#D9DEE7] pt-6 dark:border-[#27344D] overflow-x-auto">
+      <h2 class="text-base font-semibold text-[#16213A] dark:text-[#EDF2F7]">
+        Fee architecture side-by-side
       </h2>
       <table class="mt-4 w-full text-left text-xs sm:text-sm">
         <thead>
-          <tr class="border-b border-slate-200 text-slate-500 dark:border-zinc-800 dark:text-zinc-400">
-            <th class="py-2 pr-3 font-medium">Cost Component</th>
+          <tr class="border-b border-[#D9DEE7] text-[#4D5972] dark:border-[#27344D] dark:text-[#9AA7BD]">
+            <th class="py-2 pr-3 font-medium">Cost component</th>
             <th class="py-2 px-3 font-medium">Amazon India (Easy Ship)</th>
             <th class="py-2 pl-3 font-medium">Shopify Basic + Razorpay</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-slate-100 dark:divide-zinc-800">
+        <tbody class="divide-y divide-[#D9DEE7] dark:divide-[#27344D]">
           <tr>
-            <td class="py-2.5 pr-3 font-medium">Monthly Subscription</td>
-            <td class="py-2.5 px-3">₹0/month (verified)</td>
+            <td class="py-2.5 pr-3 font-medium">Monthly subscription</td>
+            <td class="py-2.5 px-3">₹0/month</td>
             <td class="py-2.5 pl-3">{formatINR(shopifyBasic.monthly_fee_inr.value)}/mo + 18% GST (annual)</td>
           </tr>
           <tr>
-            <td class="py-2.5 pr-3 font-medium">Commission / Referral %</td>
-            <td class="py-2.5 px-3">
-              0% on eligible &lt;₹1,000 categories; 2%–15%+ above
-              <span class="ml-1 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">UNVERIFIED default 10%</span>
-            </td>
+            <td class="py-2.5 pr-3 font-medium">Commission / referral %</td>
+            <td class="py-2.5 px-3">0% on eligible &lt;₹1,000 categories; 2%–15%+ above (10% estimated default)</td>
             <td class="py-2.5 pl-3">2.0% Shopify + 2.0% Gateway (+18% GST = 4.72%)</td>
           </tr>
           <tr>
-            <td class="py-2.5 pr-3 font-medium">Flat Closing Fee</td>
-            <td class="py-2.5 px-3">
-              Price-slab &amp; fulfillment dependent
-              <span class="ml-1 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">UNVERIFIED ₹26 est.</span>
-            </td>
+            <td class="py-2.5 pr-3 font-medium">Flat closing fee</td>
+            <td class="py-2.5 px-3">Price-slab &amp; fulfillment dependent (₹26 estimated default)</td>
             <td class="py-2.5 pl-3">₹0</td>
           </tr>
           <tr>
-            <td class="py-2.5 pr-3 font-medium">Payment Collection</td>
+            <td class="py-2.5 pr-3 font-medium">Payment collection</td>
             <td class="py-2.5 px-3">Included inside Amazon fees</td>
-            <td class="py-2.5 pl-3">Separate PG (2% + 18% GST on prepaid)</td>
+            <td class="py-2.5 pl-3">Separate gateway (2% + 18% GST on prepaid)</td>
           </tr>
           <tr>
-            <td class="py-2.5 pr-3 font-medium">Customer Data &amp; Repeat Orders</td>
+            <td class="py-2.5 pr-3 font-medium">Customer data</td>
             <td class="py-2.5 px-3">Owned by Amazon</td>
-            <td class="py-2.5 pl-3">Owned by your brand (WhatsApp/email retention)</td>
+            <td class="py-2.5 pl-3">Owned by your brand</td>
           </tr>
         </tbody>
       </table>
-      <p class="mt-3 text-[11px] text-slate-500 dark:text-zinc-400">
-        Sources: <a href={amazonEasy.commission_pct.source_url} target="_blank" rel="noopener noreferrer" class="underline">Sell on Amazon India Pricing</a> &amp; <a href={shopifyBasic.monthly_fee_inr.source_url} target="_blank" rel="noopener noreferrer" class="underline">Shopify India Pricing</a> (verified {amazonEasy.commission_pct.last_verified}). Exact Amazon category referral &amp; closing fees must be checked in Seller Central.
+      <p class="mt-3 text-xs text-[#4D5972] dark:text-[#9AA7BD]">
+        Sources: <a href={amazonEasy.commission_pct.source_url} target="_blank" rel="noopener noreferrer" class="text-[#1F4FD8] hover:underline dark:text-[#5B8DEF]">Sell on Amazon India Pricing</a> &amp; <a href={shopifyBasic.monthly_fee_inr.source_url} target="_blank" rel="noopener noreferrer" class="text-[#1F4FD8] hover:underline dark:text-[#5B8DEF]">Shopify India Pricing</a> (checked {amazonEasy.commission_pct.last_verified}). Estimated Amazon defaults should be overridden with exact Seller Central category rates.
       </p>
     </section>
 
-    <section class="grid gap-4 md:grid-cols-3">
-      <div class="rounded-xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
-        <p class="text-xs font-medium text-slate-500 dark:text-zinc-400">Amazon Sub-₹1,000 Eligible (₹899, 0% Ref, ₹30 Ads)</p>
-        <p class="mt-2 text-2xl font-bold tabular-nums text-slate-900 dark:text-zinc-50">
+    <section class="grid gap-6 md:grid-cols-3 border-t border-[#D9DEE7] pt-6 dark:border-[#27344D] tabular-nums">
+      <div>
+        <p class="text-xs text-[#4D5972] dark:text-[#9AA7BD]">Amazon sub-₹1,000 eligible (₹899, 0% ref, ₹30 ads)</p>
+        <p class="mt-1.5 text-2xl font-semibold text-[#16213A] dark:text-[#EDF2F7]">
           {formatINR(amazonZeroRef.perShippedOrder.netProfit)}/order
         </p>
-        <p class="mt-1 text-xs text-slate-600 dark:text-zinc-400">
+        <p class="mt-1 text-xs text-[#4D5972] dark:text-[#9AA7BD]">
           Margin {formatPercent(amazonZeroRef.marginPct, 1)} · Fees {formatINR(amazonZeroRef.perShippedOrder.totalFeesInclGst)}/order
         </p>
       </div>
 
-      <div class="rounded-xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
-        <p class="text-xs font-medium text-slate-500 dark:text-zinc-400">Amazon ₹1,299 (10% UNVERIFIED Ref, ₹40 Ads)</p>
-        <p class="mt-2 text-2xl font-bold tabular-nums text-slate-900 dark:text-zinc-50">
+      <div>
+        <p class="text-xs text-[#4D5972] dark:text-[#9AA7BD]">Amazon ₹1,299 (10% estimated ref, ₹40 ads)</p>
+        <p class="mt-1.5 text-2xl font-semibold text-[#16213A] dark:text-[#EDF2F7]">
           {formatINR(amazonTenRef.perShippedOrder.netProfit)}/order
         </p>
-        <p class="mt-1 text-xs text-slate-600 dark:text-zinc-400">
+        <p class="mt-1 text-xs text-[#4D5972] dark:text-[#9AA7BD]">
           Margin {formatPercent(amazonTenRef.marginPct, 1)} · Fees {formatINR(amazonTenRef.perShippedOrder.totalFeesInclGst)}/order
         </p>
       </div>
 
-      <div class="rounded-xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
-        <p class="text-xs font-medium text-slate-500 dark:text-zinc-400">Shopify Basic ₹1,299 (₹180 D2C Ads)</p>
-        <p class="mt-2 text-2xl font-bold tabular-nums text-slate-900 dark:text-zinc-50">
+      <div>
+        <p class="text-xs text-[#4D5972] dark:text-[#9AA7BD]">Shopify Basic ₹1,299 (₹180 D2C ads)</p>
+        <p class="mt-1.5 text-2xl font-semibold text-[#16213A] dark:text-[#EDF2F7]">
           {formatINR(shopifyD2c.perShippedOrder.netProfit)}/order
         </p>
-        <p class="mt-1 text-xs text-slate-600 dark:text-zinc-400">
+        <p class="mt-1 text-xs text-[#4D5972] dark:text-[#9AA7BD]">
           Margin {formatPercent(shopifyD2c.marginPct, 1)} · Fees {formatINR(shopifyD2c.perShippedOrder.totalFeesInclGst)}/order
         </p>
       </div>
@@ -139,15 +133,15 @@ const shopifyQs = serializeInputsToQuery({ ...DEFAULT_INPUTS, channel: 'shopify_
     <div class="flex flex-wrap gap-3">
       <a
         href={`/?${amazonQs}`}
-        class="rounded-lg bg-indigo-700 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-800 dark:bg-indigo-600 dark:hover:bg-indigo-500"
+        class="rounded-[6px] bg-[#1F4FD8] px-4 py-2 text-sm font-medium text-white hover:bg-[#183FB0] dark:bg-[#5B8DEF] dark:text-[#0F1623]"
       >
-        Test Amazon Easy Ship in Calculator
+        Test Amazon Easy Ship in calculator
       </a>
       <a
         href={`/?${shopifyQs}`}
-        class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+        class="rounded-[6px] border border-[#D9DEE7] bg-white px-4 py-2 text-sm font-medium text-[#16213A] hover:bg-[#F8F9FB] dark:border-[#27344D] dark:bg-[#151F30] dark:text-[#EDF2F7]"
       >
-        Test Shopify D2C in Calculator
+        Test Shopify D2C in calculator
       </a>
     </div>
   </article>

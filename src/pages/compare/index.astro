@@ -1,13 +1,14 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CompareNav from '../../components/CompareNav.astro';
+import { SITE_NAME } from '../../config/site';
 
 const guides = [
   {
     href: '/compare/shopify-vs-own-website',
     title: 'Shopify India vs Own Website (WooCommerce / Custom)',
     summary:
-      'Compare Shopify India subscription tiers (₹1,499–₹22,680/mo) and 0.6%–2% third-party transaction fees against ₹0 platform fee self-hosted stores.',
+      'Compare Shopify India subscription tiers (₹1,499–₹22,680/mo) and 0.6%–2% third-party transaction fees against self-hosted stores (excluding hosting & upkeep).',
   },
   {
     href: '/compare/amazon-india-vs-shopify',
@@ -37,32 +38,32 @@ const guides = [
 ---
 
 <BaseLayout
-  title="Indian E-Commerce Fee Comparisons | Platforms & Payment Gateways"
+  title={`Fee comparisons | ${SITE_NAME}`}
   description="Side-by-side fee breakdowns for Indian online sellers: Shopify vs Own Website, Amazon vs Shopify, Razorpay vs Cashfree, Razorpay vs PayU, and Amazon FBA vs Easy Ship."
   canonicalPath="/compare"
 >
   <section class="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-    <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-zinc-50">
-      Indian E-Commerce Fee Comparisons
+    <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-[#16213A] dark:text-[#EDF2F7]">
+      Indian e-commerce fee comparisons
     </h1>
-    <p class="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-zinc-400">
-      Independent side-by-side fee guides using verified public pricing and transparently labeled UNVERIFIED category estimates.
+    <p class="mt-2 max-w-2xl text-sm leading-relaxed text-[#4D5972] dark:text-[#9AA7BD]">
+      Independent side-by-side fee guides using verified public pricing and clearly labeled estimated defaults.
     </p>
 
     <div class="mt-6">
       <CompareNav />
     </div>
 
-    <div class="mt-6 grid gap-4 md:grid-cols-2">
+    <div class="mt-6 divide-y divide-[#D9DEE7] border-y border-[#D9DEE7] dark:divide-[#27344D] dark:border-[#27344D]">
       {guides.map((g) => (
         <a
           href={g.href}
-          class="group rounded-xl border border-slate-200 bg-white p-5 transition-colors hover:border-indigo-400 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-indigo-500"
+          class="group block py-4"
         >
-          <h2 class="text-base font-semibold text-slate-900 group-hover:text-indigo-700 dark:text-zinc-100 dark:group-hover:text-indigo-400">
-            {g.title}
+          <h2 class="text-base font-semibold text-[#16213A] group-hover:text-[#1F4FD8] dark:text-[#EDF2F7] dark:group-hover:text-[#5B8DEF]">
+            {g.title} →
           </h2>
-          <p class="mt-2 text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-zinc-400">
+          <p class="mt-1 text-sm leading-relaxed text-[#4D5972] dark:text-[#9AA7BD]">
             {g.summary}
           </p>
         </a>

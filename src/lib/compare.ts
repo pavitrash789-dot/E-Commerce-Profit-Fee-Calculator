@@ -9,6 +9,7 @@ import type {
 /**
  * Evaluates all suitable channel + payment gateway combinations using catalog rates
  * and ranks them strictly by lowest total monthly cost to the seller (never by affiliate commission).
+ * Never claims savings for switching to Own Website unless hosting/upkeep cost (> 0) is included.
  */
 export function compareProviders(
   inputs: CalculatorInputs,
@@ -16,15 +17,21 @@ export function compareProviders(
 ): ProviderComparisonItem[] {
   const currentResult = calculateProfit(inputs);
   const candidates: ProviderComparisonItem[] = [];
+  const ownUpkeep = inputs.overrides?.ownWebsiteUpkeepMonthly;
+  const hasOwnUpkeep =
+    typeof ownUpkeep === 'number' && Number.isFinite(ownUpkeep) && ownUpkeep > 0;
 
   for (const channel of CHANNELS) {
+    const isOwnSite = channel.id === 'own_website';
+    const upkeepIncluded = !isOwnSite || hasOwnUpkeep;
+
     if (channel.requires_gateway) {
       for (const gateway of GATEWAYS) {
         const candidateInputs: CalculatorInputs = {
           ...inputs,
           channel: channel.id,
           gateway: gateway.id,
-          overrides: {},
+          overrides: isOwnSite && hasOwnUpkeep ? { ownWebsiteUpkeepMonthly: ownUpkeep } : {},
         };
         const res = calculateProfit(candidateInputs);
         const isCurrent =
@@ -39,8 +46,10 @@ export function compareProviders(
           monthlyFeesInclGst: res.monthly.totalFeesInclGst,
           monthlyTotalCost: res.monthly.totalCosts,
           monthlyNetProfit: res.monthly.netProfit,
-          yearlySavingsVsCurrent:
-            (currentResult.monthly.totalCosts - res.monthly.totalCosts) * 12,
+          yearlySavingsVsCurrent: upkeepIncluded
+            ? (currentResult.monthly.totalCosts - res.monthly.totalCosts) * 12
+            : null,
+          upkeepIncluded,
           hasUnverifiedRates: res.effectiveRates.hasUnverifiedDefaults,
           isCurrentSelection: isCurrent,
         });
@@ -66,6 +75,7 @@ export function compareProviders(
         monthlyNetProfit: res.monthly.netProfit,
         yearlySavingsVsCurrent:
           (currentResult.monthly.totalCosts - res.monthly.totalCosts) * 12,
+        upkeepIncluded: true,
         hasUnverifiedRates: res.effectiveRates.hasUnverifiedDefaults,
         isCurrentSelection: isCurrent,
       });

@@ -5,12 +5,13 @@ import ComparisonBox from '../components/ComparisonBox.astro';
 import CsvExport from '../components/CsvExport.astro';
 import AdSlot from '../components/AdSlot.astro';
 import FormulaGuide, { homeFaqs } from '../components/FormulaGuide.astro';
+import { SITE_NAME } from '../config/site';
 
 const structuredData = [
   {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
-    name: 'E-Commerce Profit & Fee Calculator (India)',
+    name: SITE_NAME,
     applicationCategory: 'FinanceApplication',
     operatingSystem: 'Any',
     description:
@@ -32,7 +33,7 @@ const structuredData = [
 ---
 
 <BaseLayout
-  title="E-Commerce Profit & Fee Calculator (India) | Real Net Margin in ₹"
+  title={`${SITE_NAME} — Indian E-Commerce Profit & Fee Calculator`}
   description="Calculate real profit per order and month for Indian e-commerce sellers across Own Website, Shopify, and Amazon India—including GST, 18% fee GST, ads, shipping, and returns."
   canonicalPath="/"
   structuredData={structuredData}

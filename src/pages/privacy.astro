@@ -1,35 +1,36 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_NAME } from '../config/site';
 ---
 
 <BaseLayout
-  title="Privacy Policy | India E-Com Profit"
-  description="Zero backend, zero accounts, zero selling-data collection. Learn how India E-Com Profit processes everything in your browser."
+  title={`Privacy policy | ${SITE_NAME}`}
+  description="Zero backend, zero accounts, zero selling-data collection. Learn how calculations stay in your browser."
   canonicalPath="/privacy"
 >
   <article class="mx-auto max-w-3xl px-4 py-10 sm:px-6 space-y-5">
-    <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-zinc-50">
-      Privacy Policy
+    <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-[#16213A] dark:text-[#EDF2F7]">
+      Privacy policy
     </h1>
-    <p class="text-sm sm:text-base leading-relaxed text-slate-600 dark:text-zinc-400">
-      India E-Com Profit is a static website with no backend server, no database, and no user accounts.
+    <p class="text-sm sm:text-base leading-relaxed text-[#4D5972] dark:text-[#9AA7BD]">
+      {SITE_NAME} is a static website with no backend server, no database, and no user accounts.
     </p>
-    <h2 class="text-lg font-semibold text-slate-900 dark:text-zinc-100 pt-2">
-      1. Your Calculator Data Stays on Your Device
+    <h2 class="text-lg font-semibold text-[#16213A] dark:text-[#EDF2F7] pt-2">
+      1. Your calculator data stays on your device
     </h2>
-    <p class="text-sm leading-relaxed text-slate-600 dark:text-zinc-400">
-      Every selling price, product cost, ad spend, margin figure, and CSV export is computed locally in your browser using JavaScript. None of your business numbers are transmitted to our servers.
+    <p class="text-sm leading-relaxed text-[#4D5972] dark:text-[#9AA7BD]">
+      Every selling price, product cost, ad spend, margin figure, and CSV export is computed locally in your browser. None of your business numbers are transmitted to our servers.
     </p>
-    <h2 class="text-lg font-semibold text-slate-900 dark:text-zinc-100 pt-2">
-      2. Shareable URLs &amp; Local Preferences
+    <h2 class="text-lg font-semibold text-[#16213A] dark:text-[#EDF2F7] pt-2">
+      2. Shareable URLs &amp; local preferences
     </h2>
-    <p class="text-sm leading-relaxed text-slate-600 dark:text-zinc-400">
-      When you use the calculator, parameters are reflected in your browser address bar query string so you can bookmark or share a scenario with your team using the "Copy link" button. Only share links with people you intend to show those numbers to. Your light/dark mode choice is stored locally in <code class="rounded bg-slate-100 px-1 py-0.5 text-xs dark:bg-zinc-800">localStorage</code>.
+    <p class="text-sm leading-relaxed text-[#4D5972] dark:text-[#9AA7BD]">
+      Parameters are reflected in your browser address bar query string so you can bookmark or share a scenario using the Copy link button. Your light/dark mode choice is stored locally in <code class="rounded-[4px] bg-[#F8F9FB] px-1 py-0.5 text-xs border border-[#D9DEE7] dark:bg-[#151F30] dark:border-[#27344D]">localStorage</code>.
     </p>
-    <h2 class="text-lg font-semibold text-slate-900 dark:text-zinc-100 pt-2">
-      3. Outbound Links
+    <h2 class="text-lg font-semibold text-[#16213A] dark:text-[#EDF2F7] pt-2">
+      3. Outbound links
     </h2>
-    <p class="text-sm leading-relaxed text-slate-600 dark:text-zinc-400">
+    <p class="text-sm leading-relaxed text-[#4D5972] dark:text-[#9AA7BD]">
       Clicking an external provider or source link takes you to that third-party website, which is governed by its own privacy policy.
     </p>
   </article>

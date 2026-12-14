@@ -47,6 +47,7 @@ export interface FeeOverrides {
   gatewayFeePct?: number | null;
   gatewayFixedFeePerOrder?: number | null;
   feeGstPct?: number | null;
+  ownWebsiteUpkeepMonthly?: number | null;
 }
 
 export interface CalculatorInputs {
@@ -130,9 +131,41 @@ export interface ProviderComparisonItem {
   monthlyFeesInclGst: number;
   monthlyTotalCost: number;
   monthlyNetProfit: number;
-  yearlySavingsVsCurrent: number;
+  yearlySavingsVsCurrent: number | null;
+  upkeepIncluded: boolean;
   hasUnverifiedRates: boolean;
   isCurrentSelection: boolean;
+}
+
+export type SettlementMode = 'order' | 'monthly';
+
+export type SettlementRowKind = 'credit' | 'deduction' | 'profit' | 'loss';
+
+export interface SettlementRow {
+  id:
+    | 'customer_payment'
+    | 'returned_sales'
+    | 'gst'
+    | 'product_cost'
+    | 'fees'
+    | 'shipping_packaging'
+    | 'ads'
+    | 'return_costs'
+    | 'net_profit';
+  label: string;
+  sublabel?: string;
+  kind: SettlementRowKind;
+  amount: number;
+  exactAmount: number;
+  pctOfPayment: number;
+}
+
+export interface SettlementStatement {
+  mode: SettlementMode;
+  customerPayment: number;
+  totalDeductions: number;
+  netProfit: number;
+  rows: SettlementRow[];
 }
 
 export interface ProjectionRow {

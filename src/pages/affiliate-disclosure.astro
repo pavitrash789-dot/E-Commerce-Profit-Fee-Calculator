@@ -1,25 +1,26 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_NAME } from '../config/site';
 ---
 
 <BaseLayout
-  title="Affiliate Disclosure | India E-Com Profit"
+  title={`Affiliate disclosure | ${SITE_NAME}`}
   description="How affiliate links are labeled and why provider rankings are strictly ordered by lowest cost to the seller."
   canonicalPath="/affiliate-disclosure"
 >
   <article class="mx-auto max-w-3xl px-4 py-10 sm:px-6 space-y-5">
-    <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-zinc-50">
-      Affiliate Disclosure
+    <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-[#16213A] dark:text-[#EDF2F7]">
+      Affiliate disclosure
     </h1>
-    <p class="text-sm sm:text-base leading-relaxed text-slate-600 dark:text-zinc-400">
-      India E-Com Profit is free to use without subscriptions or paywalls. Some outbound links to e-commerce platforms and payment gateways (explicitly labeled <strong>"Affiliate link"</strong> wherever they appear) may earn us a referral commission at no extra cost to you if you sign up through them.
+    <p class="text-sm sm:text-base leading-relaxed text-[#4D5972] dark:text-[#9AA7BD]">
+      {SITE_NAME} is free to use without subscriptions or paywalls. Some outbound links to e-commerce platforms and payment gateways (explicitly labeled <strong class="text-[#16213A] dark:text-[#EDF2F7]">"(affiliate)"</strong> or <strong class="text-[#16213A] dark:text-[#EDF2F7]">"Affiliate link"</strong>) may earn us a referral commission at no extra cost to you.
     </p>
-    <h2 class="text-lg font-semibold text-slate-900 dark:text-zinc-100 pt-2">
-      Strict Cost-Only Ranking Guarantee
+    <h2 class="text-lg font-semibold text-[#16213A] dark:text-[#EDF2F7] pt-2">
+      Strict cost-only ranking guarantee
     </h2>
-    <ul class="list-disc pl-5 space-y-2 text-sm text-slate-600 dark:text-zinc-400">
-      <li>The "3 Cheapest Suitable Providers" box sorts candidates purely by <strong>lowest total monthly cost to the seller</strong> for your entered price, volume, and return rate.</li>
-      <li>Providers with zero affiliate relationship (such as self-hosted WooCommerce, PayU India, or PhonePe PG) appear ahead of affiliate partners whenever their estimated monthly cost is lower.</li>
+    <ul class="list-disc pl-5 space-y-2 text-sm text-[#4D5972] dark:text-[#9AA7BD]">
+      <li>The cheaper options table sorts candidates purely by <strong class="text-[#16213A] dark:text-[#EDF2F7]">lowest total monthly cost to the seller</strong> for your entered price, volume, and return rate.</li>
+      <li>Providers without an affiliate relationship appear ahead of affiliate partners whenever their estimated monthly cost is lower.</li>
       <li>No provider can pay to boost its rank or alter default fee figures.</li>
     </ul>
   </article>

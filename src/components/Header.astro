@@ -1,25 +1,23 @@
 ---
 import ThemeToggle from './ThemeToggle.astro';
+import { SITE_NAME } from '../config/site';
 
 const currentPath = Astro.url.pathname;
 const navLinks = [
   { href: '/', label: 'Calculator' },
-  { href: '/compare/shopify-vs-own-website', label: 'Fee Comparisons' },
+  { href: '/compare/shopify-vs-own-website', label: 'Fee comparisons' },
   { href: '/methodology', label: 'Methodology' },
   { href: '/about', label: 'About' },
 ];
 ---
 
-<header class="border-b border-slate-200 bg-white/95 backdrop-blur-sm dark:border-zinc-800 dark:bg-zinc-950/95 sticky top-0 z-30">
+<header class="border-t-2 border-t-[#1F4FD8] border-b border-b-[#D9DEE7] bg-white dark:border-t-[#5B8DEF] dark:border-b-[#27344D] dark:bg-[#0F1623] sticky top-0 z-30">
   <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
     <a
       href="/"
-      class="flex items-center gap-2.5 text-base font-semibold tracking-tight text-slate-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-indigo-600 rounded-md"
+      class="text-base font-semibold tracking-tight text-[#16213A] dark:text-[#EDF2F7] focus:outline-none focus:ring-2 focus:ring-[#1F4FD8] rounded-[6px]"
     >
-      <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-700 text-white text-sm font-bold dark:bg-indigo-600">
-        ₹
-      </span>
-      <span>India E-Com Profit</span>
+      {SITE_NAME}
     </a>
 
     <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-6">
@@ -32,10 +30,10 @@ const navLinks = [
           <a
             href={item.href}
             class:list={[
-              'text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-600 rounded px-1 py-0.5',
+              'text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#1F4FD8] rounded-[4px] px-1 py-1 border-b-2',
               isActive
-                ? 'text-indigo-700 dark:text-indigo-400'
-                : 'text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-100',
+                ? 'border-[#1F4FD8] text-[#1F4FD8] dark:border-[#5B8DEF] dark:text-[#5B8DEF]'
+                : 'border-transparent text-[#4D5972] hover:text-[#16213A] dark:text-[#9AA7BD] dark:hover:text-[#EDF2F7]',
             ]}
           >
             {item.label}
@@ -52,7 +50,7 @@ const navLinks = [
         aria-label="Open menu"
         aria-expanded="false"
         aria-controls="mobile-nav"
-        class="md:hidden inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
+        class="md:hidden inline-flex h-8 w-8 items-center justify-center rounded-[6px] border border-[#D9DEE7] bg-white text-[#16213A] hover:bg-[#F8F9FB] focus:outline-none focus:ring-2 focus:ring-[#1F4FD8] dark:border-[#27344D] dark:bg-[#151F30] dark:text-[#EDF2F7] dark:hover:bg-[#1E2A40]"
       >
         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round" />
@@ -64,13 +62,13 @@ const navLinks = [
   <nav
     id="mobile-nav"
     aria-label="Mobile navigation"
-    class="hidden border-t border-slate-200 bg-white px-4 py-3 md:hidden dark:border-zinc-800 dark:bg-zinc-950"
+    class="hidden border-t border-[#D9DEE7] bg-white px-4 py-3 md:hidden dark:border-[#27344D] dark:bg-[#0F1623]"
   >
-    <div class="flex flex-col gap-2">
+    <div class="flex flex-col gap-1.5">
       {navLinks.map((item) => (
         <a
           href={item.href}
-          class="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:text-zinc-300 dark:hover:bg-zinc-900"
+          class="rounded-[6px] px-2.5 py-2 text-sm font-medium text-[#16213A] hover:bg-[#F8F9FB] dark:text-[#EDF2F7] dark:hover:bg-[#151F30]"
         >
           {item.label}
         </a>

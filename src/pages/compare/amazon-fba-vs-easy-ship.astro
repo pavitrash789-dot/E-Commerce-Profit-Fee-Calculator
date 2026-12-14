@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CompareNav from '../../components/CompareNav.astro';
+import { SITE_NAME } from '../../config/site';
 import { calculateProfit, DEFAULT_INPUTS } from '../../lib/calculator';
 import { formatINR } from '../../lib/format';
 import { getChannelById } from '../../lib/providers';
@@ -17,7 +18,7 @@ const fbaQs = serializeInputsToQuery({ ...DEFAULT_INPUTS, channel: 'amazon_fba',
 ---
 
 <BaseLayout
-  title="Amazon FBA vs Easy Ship Fees (India) | Fulfillment Comparison"
+  title={`Amazon FBA vs Easy Ship fees | ${SITE_NAME}`}
   description="Compare Fulfilled by Amazon (FBA) pick-and-pack, storage, and Prime conversion against Amazon Easy Ship doorstep pickup fees in India."
   canonicalPath="/compare/amazon-fba-vs-easy-ship"
 >
@@ -25,86 +26,83 @@ const fbaQs = serializeInputsToQuery({ ...DEFAULT_INPUTS, channel: 'amazon_fba',
     <CompareNav currentSlug="amazon-fba-vs-easy-ship" />
 
     <header class="max-w-3xl">
-      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-zinc-50">
+      <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-[#16213A] dark:text-[#EDF2F7]">
         Amazon FBA vs Amazon Easy Ship (India)
       </h1>
-      <p class="mt-2 text-sm sm:text-base leading-relaxed text-slate-600 dark:text-zinc-400">
+      <p class="mt-2 text-sm sm:text-base leading-relaxed text-[#4D5972] dark:text-[#9AA7BD]">
         Both fulfillment channels share the same Amazon category referral fee structure and 18% GST on Amazon fees, but differ in closing fees, weight handling, pick-and-pack/storage charges, and Prime badge eligibility.
       </p>
     </header>
 
-    <section class="rounded-xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900 overflow-x-auto">
-      <h2 class="text-base font-semibold text-slate-900 dark:text-zinc-100">
-        Operational &amp; Fee Differences
+    <section class="border-t border-[#D9DEE7] pt-6 dark:border-[#27344D] overflow-x-auto">
+      <h2 class="text-base font-semibold text-[#16213A] dark:text-[#EDF2F7]">
+        Operational &amp; fee differences
       </h2>
       <table class="mt-4 w-full text-left text-xs sm:text-sm">
         <thead>
-          <tr class="border-b border-slate-200 text-slate-500 dark:border-zinc-800 dark:text-zinc-400">
+          <tr class="border-b border-[#D9DEE7] text-[#4D5972] dark:border-[#27344D] dark:text-[#9AA7BD]">
             <th class="py-2 pr-3 font-medium">Dimension</th>
             <th class="py-2 px-3 font-medium">Amazon FBA</th>
             <th class="py-2 pl-3 font-medium">Amazon Easy Ship</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-slate-100 dark:divide-zinc-800">
+        <tbody class="divide-y divide-[#D9DEE7] dark:divide-[#27344D]">
           <tr>
-            <td class="py-2.5 pr-3 font-medium">Inventory &amp; Packing</td>
+            <td class="py-2.5 pr-3 font-medium">Inventory &amp; packing</td>
             <td class="py-2.5 px-3">Stored, picked &amp; packed in Amazon Fulfillment Centers</td>
             <td class="py-2.5 pl-3">Stored &amp; packed by you; picked up at your doorstep</td>
           </tr>
           <tr>
-            <td class="py-2.5 pr-3 font-medium">Prime Badge</td>
+            <td class="py-2.5 pr-3 font-medium">Prime badge</td>
             <td class="py-2.5 px-3">Yes (automatic Prime eligibility)</td>
-            <td class="py-2.5 pl-3">Standard delivery (unless enrolled in Local/Prime Easy Ship programs)</td>
+            <td class="py-2.5 pl-3">Standard delivery (unless enrolled in Prime Easy Ship programs)</td>
           </tr>
           <tr>
-            <td class="py-2.5 pr-3 font-medium">Pick &amp; Pack + Storage Fees</td>
-            <td class="py-2.5 px-3">
-              Per-unit Pick &amp; Pack + monthly cubic-foot storage
-              <span class="ml-1 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">UNVERIFIED SKU rate</span>
-            </td>
+            <td class="py-2.5 pr-3 font-medium">Pick &amp; pack + storage fees</td>
+            <td class="py-2.5 px-3">Per-unit Pick &amp; Pack + monthly cubic-foot storage (SKU-dependent)</td>
             <td class="py-2.5 pl-3">₹0 Amazon warehouse storage; you bear your own warehouse &amp; packing labor</td>
           </tr>
           <tr>
-            <td class="py-2.5 pr-3 font-medium">Weight Handling Basis</td>
+            <td class="py-2.5 pr-3 font-medium">Weight handling basis</td>
             <td class="py-2.5 px-3" colspan="2">
-              Higher of actual weight or volumetric weight <code class="rounded bg-slate-100 px-1 py-0.5 text-xs dark:bg-zinc-800">(L × B × H cm) ÷ 5,000</code>, billed across Local / Regional / National zones (+18% GST).
+              Higher of actual or volumetric weight <code class="text-xs">(L × B × H cm) ÷ 5,000</code>, billed across Local / Regional / National zones (+18% GST).
             </td>
           </tr>
         </tbody>
       </table>
-      <p class="mt-3 text-[11px] text-slate-500 dark:text-zinc-400">
-        Source: <a href={fba.commission_pct.source_url} target="_blank" rel="noopener noreferrer" class="underline">Amazon India Seller Pricing</a> (verified {fba.commission_pct.last_verified}). Because closing fees, pick-and-pack, and weight slabs change by ASIN tier and zone, placeholder numbers are marked UNVERIFIED—pull exact ASIN fees from Amazon Seller Central Revenue Calculator.
+      <p class="mt-3 text-xs text-[#4D5972] dark:text-[#9AA7BD]">
+        Source: <a href={fba.commission_pct.source_url} target="_blank" rel="noopener noreferrer" class="text-[#1F4FD8] hover:underline dark:text-[#5B8DEF]">Amazon India Seller Pricing</a> (checked {fba.commission_pct.last_verified}). Closing fees, pick-and-pack, and weight slabs are indicative defaults—verify exact ASIN fees in Amazon Seller Central Revenue Calculator.
       </p>
     </section>
 
-    <section class="grid gap-4 md:grid-cols-2">
-      <div class="rounded-xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
-        <p class="text-xs font-medium text-slate-500 dark:text-zinc-400">Indicative Easy Ship (₹999, 150 units, UNVERIFIED defaults)</p>
-        <p class="mt-2 text-2xl font-bold tabular-nums text-slate-900 dark:text-zinc-50">
+    <section class="grid gap-6 md:grid-cols-2 border-t border-[#D9DEE7] pt-6 dark:border-[#27344D] tabular-nums">
+      <div>
+        <p class="text-xs text-[#4D5972] dark:text-[#9AA7BD]">Indicative Easy Ship (₹999, 150 units, estimated defaults)</p>
+        <p class="mt-1.5 text-2xl font-semibold text-[#16213A] dark:text-[#EDF2F7]">
           {formatINR(easyRes.perShippedOrder.netProfit)}/order
         </p>
-        <p class="mt-1 text-xs text-slate-600 dark:text-zinc-400">
+        <p class="mt-1 text-xs text-[#4D5972] dark:text-[#9AA7BD]">
           Monthly profit: {formatINR(easyRes.monthly.netProfit)} (override with your Seller Central closing + Easy Ship rate).
         </p>
       </div>
 
-      <div class="rounded-xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
-        <p class="text-xs font-medium text-slate-500 dark:text-zinc-400">Indicative FBA (₹999, 150 units, UNVERIFIED defaults)</p>
-        <p class="mt-2 text-2xl font-bold tabular-nums text-slate-900 dark:text-zinc-50">
+      <div>
+        <p class="text-xs text-[#4D5972] dark:text-[#9AA7BD]">Indicative FBA (₹999, 150 units, estimated defaults)</p>
+        <p class="mt-1.5 text-2xl font-semibold text-[#16213A] dark:text-[#EDF2F7]">
           {formatINR(fbaRes.perShippedOrder.netProfit)}/order
         </p>
-        <p class="mt-1 text-xs text-slate-600 dark:text-zinc-400">
-          Monthly profit: {formatINR(fbaRes.monthly.netProfit)} (enter monthly FBA storage fee in Overrides for slow-moving SKUs).
+        <p class="mt-1 text-xs text-[#4D5972] dark:text-[#9AA7BD]">
+          Monthly profit: {formatINR(fbaRes.monthly.netProfit)} (enter monthly FBA storage fee under Advanced fees).
         </p>
       </div>
     </section>
 
     <div class="flex flex-wrap gap-3">
-      <a href={`/?${fbaQs}`} class="rounded-lg bg-indigo-700 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-800 dark:bg-indigo-600">
-        Load Amazon FBA in Calculator
+      <a href={`/?${fbaQs}`} class="rounded-[6px] bg-[#1F4FD8] px-4 py-2 text-sm font-medium text-white hover:bg-[#183FB0] dark:bg-[#5B8DEF] dark:text-[#0F1623]">
+        Load Amazon FBA in calculator
       </a>
-      <a href={`/?${easyQs}`} class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200">
-        Load Amazon Easy Ship in Calculator
+      <a href={`/?${easyQs}`} class="rounded-[6px] border border-[#D9DEE7] bg-white px-4 py-2 text-sm font-medium text-[#16213A] hover:bg-[#F8F9FB] dark:border-[#27344D] dark:bg-[#151F30] dark:text-[#EDF2F7]">
+        Load Amazon Easy Ship in calculator
       </a>
     </div>
   </article>

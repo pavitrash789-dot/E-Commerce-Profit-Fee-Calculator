@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CompareNav from '../../components/CompareNav.astro';
 import { AFFILIATE_CONFIG } from '../../config/affiliates';
+import { SITE_NAME } from '../../config/site';
 import { calculateProfit, DEFAULT_INPUTS } from '../../lib/calculator';
 import { formatINR, formatPercent } from '../../lib/format';
 import { getChannelById, getGatewayById } from '../../lib/providers';
@@ -13,8 +14,8 @@ const ownSite = getChannelById('own_website');
 const razorpay = getGatewayById('razorpay');
 
 const scenarios = [
-  { label: 'Early Store (50 orders × ₹999)', sellingPrice: 999, unitsPerMonth: 50 },
-  { label: 'Growing Brand (200 orders × ₹1,299)', sellingPrice: 1299, unitsPerMonth: 200 },
+  { label: 'Early store (50 orders × ₹999)', sellingPrice: 999, unitsPerMonth: 50 },
+  { label: 'Growing brand (200 orders × ₹1,299)', sellingPrice: 1299, unitsPerMonth: 200 },
   { label: 'Scale D2C (1,000 orders × ₹1,499)', sellingPrice: 1499, unitsPerMonth: 1000 },
 ].map((s) => {
   const base = { ...DEFAULT_INPUTS, sellingPrice: s.sellingPrice, unitsPerMonth: s.unitsPerMonth, gateway: 'razorpay' as const };
@@ -26,9 +27,7 @@ const scenarios = [
     ownFees: own.monthly.totalFeesInclGst,
     basicFees: basic.monthly.totalFeesInclGst,
     growFees: grow.monthly.totalFeesInclGst,
-    ownProfit: own.monthly.netProfit,
-    basicProfit: basic.monthly.netProfit,
-    savingsOwnVsBasicYearly: (basic.monthly.totalCosts - own.monthly.totalCosts) * 12,
+    monthlyFeeGap: basic.monthly.totalFeesInclGst - own.monthly.totalFeesInclGst,
   };
 });
 
@@ -39,142 +38,138 @@ const ownAff = AFFILIATE_CONFIG.channels.own_website;
 ---
 
 <BaseLayout
-  title="Shopify India vs Own Website Fees (2026) | Real Cost Comparison"
-  description="Detailed fee comparison between Shopify India plans and a self-hosted website (WooCommerce/custom), including 2% third-party transaction fee stacking and 18% GST."
+  title={`Shopify India vs Own Website fees | ${SITE_NAME}`}
+  description="Compare Shopify India subscription tiers and 2% third-party transaction fees against a self-hosted website (excluding hosting and upkeep)."
   canonicalPath="/compare/shopify-vs-own-website"
 >
   <article class="mx-auto max-w-5xl px-4 py-8 sm:px-6 space-y-8">
     <CompareNav currentSlug="shopify-vs-own-website" />
 
     <header class="max-w-3xl">
-      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-zinc-50">
-        Shopify India vs Own Website (WooCommerce / Custom)
+      <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-[#16213A] dark:text-[#EDF2F7]">
+        Shopify India vs Own Website (WooCommerce / custom)
       </h1>
-      <p class="mt-2 text-sm sm:text-base leading-relaxed text-slate-600 dark:text-zinc-400">
-        Because Shopify Payments is not natively supported for domestic INR transactions in India, Shopify stores pay a <strong>third-party transaction fee (2% on Basic, 1% on Grow, 0.6% on Advanced)</strong> on prepaid orders <em>on top of</em> your payment gateway fee and 18% GST. A self-hosted website charges ₹0 platform transaction fee.
+      <p class="mt-2 text-sm sm:text-base leading-relaxed text-[#4D5972] dark:text-[#9AA7BD]">
+        Because Shopify Payments is unavailable for domestic INR transactions in India, Shopify stores pay a <strong class="text-[#16213A] dark:text-[#EDF2F7]">third-party transaction fee (2% on Basic, 1% on Grow, 0.6% on Advanced)</strong> on prepaid orders on top of your payment gateway fee and 18% GST. A self-hosted store charges ₹0 per-order platform fee, though you still pay separately for hosting, domain, and upkeep.
       </p>
     </header>
 
-    <!-- Fee Stack Table -->
-    <section class="rounded-xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900 overflow-x-auto">
-      <h2 class="text-base font-semibold text-slate-900 dark:text-zinc-100">
-        Fee Stack Breakdown (Prepaid Orders with {razorpay.short_name})
+    <section class="border-t border-[#D9DEE7] pt-6 dark:border-[#27344D] overflow-x-auto">
+      <h2 class="text-base font-semibold text-[#16213A] dark:text-[#EDF2F7]">
+        Fee stack breakdown (prepaid orders with {razorpay.short_name})
       </h2>
-      <table class="mt-4 w-full text-left text-xs sm:text-sm">
+      <table class="mt-4 w-full text-left text-xs sm:text-sm tabular-nums">
         <thead>
-          <tr class="border-b border-slate-200 text-slate-500 dark:border-zinc-800 dark:text-zinc-400">
-            <th class="py-2 pr-3 font-medium">Fee Layer</th>
+          <tr class="border-b border-[#D9DEE7] text-[#4D5972] dark:border-[#27344D] dark:text-[#9AA7BD]">
+            <th class="py-2 pr-3 font-medium">Fee layer</th>
             <th class="py-2 px-3 font-medium">Own Website</th>
-            <th class="py-2 px-3 font-medium">Shopify Basic (Annual)</th>
-            <th class="py-2 pl-3 font-medium">Shopify Grow (Annual)</th>
+            <th class="py-2 px-3 font-medium">Shopify Basic (annual)</th>
+            <th class="py-2 pl-3 font-medium">Shopify Grow (annual)</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-slate-100 dark:divide-zinc-800 tabular-nums">
+        <tbody class="divide-y divide-[#D9DEE7] dark:divide-[#27344D]">
           <tr>
-            <td class="py-2.5 pr-3 font-medium">Monthly Subscription (ex-GST)</td>
-            <td class="py-2.5 px-3">
-              {formatINR(ownSite.monthly_fee_inr.value)}/mo
-              <span class="ml-1 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">UNVERIFIED hosting</span>
-            </td>
+            <td class="py-2.5 pr-3 font-medium">Monthly subscription (ex-GST)</td>
+            <td class="py-2.5 px-3">₹0 platform fee (excludes hosting &amp; upkeep)</td>
             <td class="py-2.5 px-3">{formatINR(shopifyBasic.monthly_fee_inr.value)}/mo</td>
             <td class="py-2.5 pl-3">{formatINR(shopifyGrow.monthly_fee_inr.value)}/mo</td>
           </tr>
           <tr>
-            <td class="py-2.5 pr-3 font-medium">Platform 3rd-Party Fee (Prepaid)</td>
+            <td class="py-2.5 pr-3 font-medium">Platform 3rd-party fee (prepaid)</td>
             <td class="py-2.5 px-3">{formatPercent(ownSite.commission_pct.value, 1)}</td>
             <td class="py-2.5 px-3">{formatPercent(shopifyBasic.commission_pct.value, 1)} (COD exempt)</td>
             <td class="py-2.5 pl-3">{formatPercent(shopifyGrow.commission_pct.value, 1)} (COD exempt)</td>
           </tr>
           <tr>
-            <td class="py-2.5 pr-3 font-medium">Payment Gateway ({razorpay.short_name})</td>
+            <td class="py-2.5 pr-3 font-medium">Payment gateway ({razorpay.short_name})</td>
             <td class="py-2.5 px-3">{formatPercent(razorpay.fee_pct.value, 2)}</td>
             <td class="py-2.5 px-3">{formatPercent(razorpay.fee_pct.value, 2)}</td>
             <td class="py-2.5 pl-3">{formatPercent(razorpay.fee_pct.value, 2)}</td>
           </tr>
-          <tr class="font-semibold bg-slate-50 dark:bg-zinc-950/50">
-            <td class="py-2.5 pr-3">Combined Variable Rate incl. 18% GST</td>
-            <td class="py-2.5 px-3 text-emerald-700 dark:text-emerald-400">2.36%</td>
+          <tr class="font-semibold">
+            <td class="py-2.5 pr-3">Combined variable rate incl. 18% GST</td>
+            <td class="py-2.5 px-3">2.36%</td>
             <td class="py-2.5 px-3">4.72%</td>
             <td class="py-2.5 pl-3">3.54%</td>
           </tr>
         </tbody>
       </table>
-      <p class="mt-3 text-[11px] text-slate-500 dark:text-zinc-400">
-        Verified against <a href={shopifyBasic.monthly_fee_inr.source_url} target="_blank" rel="noopener noreferrer" class="underline">Shopify India Pricing</a> and <a href={razorpay.fee_pct.source_url} target="_blank" rel="noopener noreferrer" class="underline">Razorpay Pricing</a> (last verified {shopifyBasic.monthly_fee_inr.last_verified}). Self-hosted WooCommerce hosting &amp; maintenance varies by provider.
+      <p class="mt-3 text-xs text-[#4D5972] dark:text-[#9AA7BD]">
+        Verified against <a href={shopifyBasic.monthly_fee_inr.source_url} target="_blank" rel="noopener noreferrer" class="text-[#1F4FD8] hover:underline dark:text-[#5B8DEF]">Shopify India Pricing</a> and <a href={razorpay.fee_pct.source_url} target="_blank" rel="noopener noreferrer" class="text-[#1F4FD8] hover:underline dark:text-[#5B8DEF]">Razorpay Pricing</a> (checked {shopifyBasic.monthly_fee_inr.last_verified}).
       </p>
     </section>
 
-    <!-- Volume Scenarios -->
-    <section class="rounded-xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900 overflow-x-auto">
-      <h2 class="text-base font-semibold text-slate-900 dark:text-zinc-100">
-        Monthly Platform + Gateway Fee Cost by Order Volume (12% Return Rate)
+    <section class="border-t border-[#D9DEE7] pt-6 dark:border-[#27344D] overflow-x-auto">
+      <h2 class="text-base font-semibold text-[#16213A] dark:text-[#EDF2F7]">
+        Monthly platform + gateway fee gap (12% return rate, before Own Website hosting)
       </h2>
-      <table class="mt-4 w-full text-left text-xs sm:text-sm">
+      <table class="mt-4 w-full text-left text-xs sm:text-sm tabular-nums">
         <thead>
-          <tr class="border-b border-slate-200 text-slate-500 dark:border-zinc-800 dark:text-zinc-400">
-            <th class="py-2 pr-3 font-medium">Seller Stage</th>
-            <th class="py-2 px-3 font-medium text-right">Own Site Fees/mo</th>
-            <th class="py-2 px-3 font-medium text-right">Shopify Basic Fees/mo</th>
-            <th class="py-2 px-3 font-medium text-right">Shopify Grow Fees/mo</th>
-            <th class="py-2 pl-3 font-medium text-right">Own Site Saves / Yr</th>
+          <tr class="border-b border-[#D9DEE7] text-[#4D5972] dark:border-[#27344D] dark:text-[#9AA7BD]">
+            <th class="py-2 pr-3 font-medium">Seller stage</th>
+            <th class="py-2 px-3 font-medium text-right">Own Site gateway fees</th>
+            <th class="py-2 px-3 font-medium text-right">Shopify Basic fees</th>
+            <th class="py-2 px-3 font-medium text-right">Shopify Grow fees</th>
+            <th class="py-2 pl-3 font-medium text-right">Monthly fee gap (pre-upkeep)</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-slate-100 dark:divide-zinc-800 tabular-nums">
+        <tbody class="divide-y divide-[#D9DEE7] dark:divide-[#27344D]">
           {scenarios.map((row) => (
             <tr>
               <td class="py-2.5 pr-3 font-medium">{row.label}</td>
               <td class="py-2.5 px-3 text-right">{formatINR(row.ownFees)}</td>
               <td class="py-2.5 px-3 text-right">{formatINR(row.basicFees)}</td>
               <td class="py-2.5 px-3 text-right">{formatINR(row.growFees)}</td>
-              <td class="py-2.5 pl-3 text-right font-semibold text-emerald-700 dark:text-emerald-400">
-                {formatINR(row.savingsOwnVsBasicYearly)}
+              <td class="py-2.5 pl-3 text-right font-medium">
+                {formatINR(row.monthlyFeeGap)}/mo
               </td>
             </tr>
           ))}
         </tbody>
       </table>
+      <p class="mt-2 text-xs text-[#4D5972] dark:text-[#9AA7BD]">
+        Subtract your monthly hosting, domain, CDN, and developer upkeep from the monthly fee gap above to find your real net savings.
+      </p>
     </section>
 
-    <!-- Nuance: COD vs Prepaid & Plan Upgrade Math -->
-    <section class="grid gap-4 md:grid-cols-2">
-      <div class="rounded-xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
-        <h2 class="text-base font-semibold text-slate-900 dark:text-zinc-100">
-          When Shopify Still Makes Sense
+    <section class="grid gap-6 md:grid-cols-2 border-t border-[#D9DEE7] pt-6 dark:border-[#27344D]">
+      <div>
+        <h2 class="text-base font-semibold text-[#16213A] dark:text-[#EDF2F7]">
+          When Shopify still makes sense
         </h2>
-        <p class="mt-2 text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-zinc-400">
-          Shopify saves engineering time: managed security, fast CDN checkout, and an ecosystem of Indian COD-verification and WhatsApp apps. Also, if 60%–70% of your orders are Cash on Delivery (COD), Shopify waives its 2%/1%/0.6% third-party transaction fee on those COD orders—cutting the gap significantly.
+        <p class="mt-2 text-sm leading-relaxed text-[#4D5972] dark:text-[#9AA7BD]">
+          Shopify saves engineering upkeep and server management. If a large share of your orders are Cash on Delivery (COD), Shopify waives its 2%/1%/0.6% third-party transaction fee on COD orders—narrowing the fee gap significantly.
         </p>
       </div>
 
-      <div class="rounded-xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
-        <h2 class="text-base font-semibold text-slate-900 dark:text-zinc-100">
-          Basic vs Grow Break-Even Rule
+      <div>
+        <h2 class="text-base font-semibold text-[#16213A] dark:text-[#EDF2F7]">
+          Basic vs Grow break-even rule
         </h2>
-        <p class="mt-2 text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-zinc-400">
-          Upgrading from Shopify Basic (₹1,499/mo + 2%) to Grow (₹5,599/mo + 1%) costs ₹4,100/mo extra in subscription to save 1% per prepaid order. Once your prepaid retained GMV crosses <strong>₹4,10,000/month</strong>, Shopify Grow becomes strictly cheaper than Basic.
+        <p class="mt-2 text-sm leading-relaxed text-[#4D5972] dark:text-[#9AA7BD]">
+          Upgrading from Shopify Basic (₹1,499/mo + 2%) to Grow (₹5,599/mo + 1%) costs ₹4,100/mo extra in subscription to save 1% per prepaid order. Once prepaid retained GMV crosses <strong class="text-[#16213A] dark:text-[#EDF2F7]">₹4,10,000/month</strong>, Shopify Grow is strictly cheaper than Basic.
         </p>
       </div>
     </section>
 
-    <!-- Action Bar -->
     <div class="flex flex-wrap items-center gap-3 pt-2">
       <a
         href={`/?${tryOwnQs}`}
-        class="rounded-lg bg-indigo-700 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-800 dark:bg-indigo-600 dark:hover:bg-indigo-500"
+        class="rounded-[6px] bg-[#1F4FD8] px-4 py-2 text-sm font-medium text-white hover:bg-[#183fb0] dark:bg-[#5B8DEF] dark:text-[#0F1623]"
       >
-        Load Own Website in Calculator
+        Load Own Website in calculator
       </a>
       <a
         href={`/?${tryShopifyQs}`}
-        class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+        class="rounded-[6px] border border-[#D9DEE7] bg-white px-4 py-2 text-sm font-medium text-[#16213A] hover:bg-[#F8F9FB] dark:border-[#27344D] dark:bg-[#151F30] dark:text-[#EDF2F7]"
       >
-        Load Shopify Basic in Calculator
+        Load Shopify Basic in calculator
       </a>
       <a
         href={shopifyAff.url}
         target="_blank"
         rel="noopener noreferrer sponsored"
-        class="text-xs font-medium text-indigo-700 hover:underline dark:text-indigo-400"
+        class="text-xs font-medium text-[#1F4FD8] hover:underline dark:text-[#5B8DEF]"
       >
         {shopifyAff.ctaText} ({shopifyAff.label}) →
       </a>
@@ -182,7 +177,7 @@ const ownAff = AFFILIATE_CONFIG.channels.own_website;
         href={ownAff.url}
         target="_blank"
         rel="noopener noreferrer"
-        class="text-xs font-medium text-slate-600 hover:underline dark:text-zinc-400"
+        class="text-xs font-medium text-[#4D5972] hover:underline dark:text-[#9AA7BD]"
       >
         {ownAff.ctaText} ({ownAff.label}) →
       </a>

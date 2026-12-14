@@ -10,7 +10,7 @@
   "product_slabs": [
     {
       "rate_pct": 0,
-      "label": "0% (Exempt / Nil)",
+      "label": "0%",
       "examples": "Essential foods, select books/notebooks",
       "verification_status": "VERIFIED",
       "source_url": "https://www.gstcouncil.gov.in/",
@@ -18,7 +18,7 @@
     },
     {
       "rate_pct": 5,
-      "label": "5% (Merit Slab)",
+      "label": "5%",
       "examples": "Packaged foods, basic personal care, footwear <= ₹2,500, handicrafts",
       "verification_status": "VERIFIED",
       "source_url": "https://www.gstcouncil.gov.in/",
@@ -26,15 +26,15 @@
     },
     {
       "rate_pct": 12,
-      "label": "12% (Legacy / Special Reference)",
-      "examples": "Legacy slab retained as selectable override if applicable to specific notifications",
+      "label": "12%",
+      "examples": "Rate retained as selectable option",
       "verification_status": "UNVERIFIED",
       "source_url": "https://www.gstcouncil.gov.in/",
       "last_verified": "2026-12-14"
     },
     {
       "rate_pct": 18,
-      "label": "18% (Standard Slab)",
+      "label": "18%",
       "examples": "Electronics, apparel > ₹2,500, general consumer goods",
       "verification_status": "VERIFIED",
       "source_url": "https://www.gstcouncil.gov.in/",
@@ -42,15 +42,15 @@
     },
     {
       "rate_pct": 28,
-      "label": "28% (Legacy / Special Reference)",
-      "examples": "Legacy slab retained as selectable override",
+      "label": "28%",
+      "examples": "Rate retained as selectable option",
       "verification_status": "UNVERIFIED",
       "source_url": "https://www.gstcouncil.gov.in/",
       "last_verified": "2026-12-14"
     },
     {
       "rate_pct": 40,
-      "label": "40% (Demerit / Luxury Slab)",
+      "label": "40%",
       "examples": "Luxury & demerit goods under GST 2.0",
       "verification_status": "VERIFIED",
       "source_url": "https://www.gstcouncil.gov.in/",

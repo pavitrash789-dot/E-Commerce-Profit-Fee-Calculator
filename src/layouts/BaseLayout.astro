@@ -1,6 +1,7 @@
 ---
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import { SITE_NAME, SITE_URL } from '../config/site';
 import '../styles/global.css';
 
 interface Props {
@@ -11,12 +12,12 @@ interface Props {
 }
 
 const { title, description, canonicalPath = '/', structuredData } = Astro.props;
-const siteOrigin = Astro.site?.toString().replace(/\/$/, '') ?? 'https://profitcalc.in';
-const canonicalUrl = `${siteOrigin}${canonicalPath.startsWith('/') ? canonicalPath : `/${canonicalPath}`}`;
+const cleanPath = canonicalPath.startsWith('/') ? canonicalPath : `/${canonicalPath}`;
+const canonicalUrl = `${SITE_URL}${cleanPath}`;
 ---
 
 <!doctype html>
-<html lang="en-IN" class="bg-slate-50 text-slate-900 dark:bg-zinc-950 dark:text-zinc-100">
+<html lang="en-IN" class="bg-white text-[#16213A] dark:bg-[#0F1623] dark:text-[#EDF2F7]">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -25,7 +26,15 @@ const canonicalUrl = `${siteOrigin}${canonicalPath.startsWith('/') ? canonicalPa
     <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_NAME} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
@@ -43,8 +52,7 @@ const canonicalUrl = `${siteOrigin}${canonicalPath.startsWith('/') ? canonicalPa
       (function () {
         try {
           const saved = localStorage.getItem('theme');
-          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          if (saved === 'dark' || (!saved && prefersDark)) {
+          if (saved === 'dark') {
             document.documentElement.classList.add('dark');
           } else {
             document.documentElement.classList.remove('dark');
@@ -53,10 +61,10 @@ const canonicalUrl = `${siteOrigin}${canonicalPath.startsWith('/') ? canonicalPa
       })();
     </script>
   </head>
-  <body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 dark:bg-zinc-950 dark:text-zinc-100 selection:bg-indigo-100 dark:selection:bg-indigo-950">
+  <body class="min-h-screen flex flex-col bg-white text-[#16213A] dark:bg-[#0F1623] dark:text-[#EDF2F7]">
     <a
       href="#main-content"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-indigo-700 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white focus:outline-none"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-[6px] focus:bg-[#1F4FD8] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white focus:outline-none"
     >
       Skip to content
     </a>

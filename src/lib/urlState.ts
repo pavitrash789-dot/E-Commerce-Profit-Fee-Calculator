@@ -52,6 +52,9 @@ export function serializeInputsToQuery(inputs: CalculatorInputs): string {
     if (ov.feeGstPct !== null && ov.feeGstPct !== undefined) {
       params.set('ofg', String(ov.feeGstPct));
     }
+    if (ov.ownWebsiteUpkeepMonthly !== null && ov.ownWebsiteUpkeepMonthly !== undefined) {
+      params.set('ou', String(ov.ownWebsiteUpkeepMonthly));
+    }
   }
 
   return params.toString();
@@ -92,6 +95,7 @@ export function parseQueryToInputs(search: string): CalculatorInputs {
       gatewayFeePct: parseNum(params.get('ogp')),
       gatewayFixedFeePerOrder: parseNum(params.get('ogf')),
       feeGstPct: parseNum(params.get('ofg')),
+      ownWebsiteUpkeepMonthly: parseNum(params.get('ou')),
     },
   };
 }
