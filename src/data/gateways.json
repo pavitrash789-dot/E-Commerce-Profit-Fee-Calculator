@@ -1,0 +1,80 @@
+{
+  "gateways": [
+    {
+      "id": "razorpay",
+      "name": "Razorpay (Standard Domestic)",
+      "short_name": "Razorpay",
+      "fee_pct": {
+        "value": 2.0,
+        "verification_status": "VERIFIED",
+        "source_url": "https://razorpay.com/pricing/",
+        "last_verified": "2026-12-14",
+        "note": "Standard 2.00% domestic cards/UPI checkout (+18% GST = 2.36%). RuPay Credit Card on UPI is 2.15%; Amex/Intl is 3.00%."
+      },
+      "fixed_fee_inr": {
+        "value": 0,
+        "verification_status": "VERIFIED",
+        "source_url": "https://razorpay.com/pricing/",
+        "last_verified": "2026-12-14",
+        "note": "₹0 setup and ₹0 annual maintenance fee."
+      }
+    },
+    {
+      "id": "cashfree",
+      "name": "Cashfree Payments (Standard)",
+      "short_name": "Cashfree",
+      "fee_pct": {
+        "value": 1.95,
+        "verification_status": "UNVERIFIED",
+        "source_url": "https://www.cashfree.com/payment-gateway-charges",
+        "last_verified": "2026-12-14",
+        "note": "UNVERIFIED: Domestic cards/netbanking typically range ~1.95%–2.00% (+18% GST); UPI may be 0% depending on plan terms."
+      },
+      "fixed_fee_inr": {
+        "value": 0,
+        "verification_status": "VERIFIED",
+        "source_url": "https://www.cashfree.com/payment-gateway-charges",
+        "last_verified": "2026-12-14",
+        "note": "₹0 setup and ₹0 annual maintenance fee on standard plans."
+      }
+    },
+    {
+      "id": "payu",
+      "name": "PayU India (Standard Plan)",
+      "short_name": "PayU India",
+      "fee_pct": {
+        "value": 2.0,
+        "verification_status": "VERIFIED",
+        "source_url": "https://payu.in/pricing/",
+        "last_verified": "2026-12-14",
+        "note": "2.00% on domestic cards, net banking, wallets & BNPL (+18% GST). Merchant UPI rate is custom/onboarding-dependent (UNVERIFIED)."
+      },
+      "fixed_fee_inr": {
+        "value": 0,
+        "verification_status": "VERIFIED",
+        "source_url": "https://payu.in/pricing/",
+        "last_verified": "2026-12-14",
+        "note": "₹0 setup and ₹0 annual maintenance fee."
+      }
+    },
+    {
+      "id": "phonepe",
+      "name": "PhonePe Payment Gateway",
+      "short_name": "PhonePe PG",
+      "fee_pct": {
+        "value": 1.99,
+        "verification_status": "UNVERIFIED",
+        "source_url": "https://business.phonepe.com/payment-gateway/pricing",
+        "last_verified": "2026-12-14",
+        "note": "UNVERIFIED: Listed ~1.99% standard plan (+18% GST), frequently discounted under promotional zero-fee offers."
+      },
+      "fixed_fee_inr": {
+        "value": 0,
+        "verification_status": "VERIFIED",
+        "source_url": "https://business.phonepe.com/payment-gateway/pricing",
+        "last_verified": "2026-12-14",
+        "note": "₹0 setup and ₹0 annual maintenance fee."
+      }
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CompareNav from '../../components/CompareNav.astro';
+import { AFFILIATE_CONFIG } from '../../config/affiliates';
+import { calculateProfit, DEFAULT_INPUTS } from '../../lib/calculator';
+import { formatINR, formatPercent } from '../../lib/format';
+import { getGatewayById } from '../../lib/providers';
+import { serializeInputsToQuery } from '../../lib/urlState';
+
+const razorpay = getGatewayById('razorpay');
+const cashfree = getGatewayById('cashfree');
+
+const gmvLevels = [
+  { label: '₹1,00,000 / mo (100 × ₹1,000)', sellingPrice: 1000, unitsPerMonth: 100 },
+  { label: '₹5,00,000 / mo (500 × ₹1,000)', sellingPrice: 1000, unitsPerMonth: 500 },
+  { label: '₹20,00,000 / mo (1,000 × ₹2,000)', sellingPrice: 2000, unitsPerMonth: 1000 },
+].map((g) => {
+  const base = { ...DEFAULT_INPUTS, channel: 'own_website' as const, returnRatePct: 0, sellingPrice: g.sellingPrice, unitsPerMonth: g.unitsPerMonth };
+  const rzp = calculateProfit({ ...base, gateway: 'razorpay' });
+  const cf = calculateProfit({ ...base, gateway: 'cashfree' });
+  return {
+    ...g,
+    rzpFees: rzp.monthly.totalFeesInclGst,
+    cfFees: cf.monthly.totalFeesInclGst,
+    yearlyDiff: (rzp.monthly.totalFeesInclGst - cf.monthly.totalFeesInclGst) * 12,
+  };
+});
+
+const rzpQs = serializeInputsToQuery({ ...DEFAULT_INPUTS, channel: 'own_website', gateway: 'razorpay' });
+const cfQs = serializeInputsToQuery({ ...DEFAULT_INPUTS, channel: 'own_website', gateway: 'cashfree' });
+const rzpAff = AFFILIATE_CONFIG.gateways.razorpay;
+const cfAff = AFFILIATE_CONFIG.gateways.cashfree;
+---
+
+<BaseLayout
+  title="Razorpay vs Cashfree Fees (India) | Payment Gateway Comparison"
+  description="Compare Razorpay standard 2% MDR and RuPay Credit Card on UPI pricing against Cashfree Payments standard rates, GST on fees, and setup charges."
+  canonicalPath="/compare/razorpay-vs-cashfree"
+>
+  <article class="mx-auto max-w-5xl px-4 py-8 sm:px-6 space-y-8">
+    <CompareNav currentSlug="razorpay-vs-cashfree" />
+
+    <header class="max-w-3xl">
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-zinc-50">
+        Razorpay vs Cashfree Payments: Fee &amp; GST Comparison
+      </h1>
+      <p class="mt-2 text-sm sm:text-base leading-relaxed text-slate-600 dark:text-zinc-400">
+        Both Razorpay and Cashfree offer ₹0 setup and ₹0 annual maintenance on standard Indian merchant accounts, with 18% GST added on transaction fees. The real difference depends on your payment-method mix (standard UPI vs domestic cards vs RuPay Credit Card on UPI vs international cards).
+      </p>
+    </header>
+
+    <section class="rounded-xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900 overflow-x-auto">
+      <h2 class="text-base font-semibold text-slate-900 dark:text-zinc-100">
+        Published Pricing Comparison
+      </h2>
+      <table class="mt-4 w-full text-left text-xs sm:text-sm">
+        <thead>
+          <tr class="border-b border-slate-200 text-slate-500 dark:border-zinc-800 dark:text-zinc-400">
+            <th class="py-2 pr-3 font-medium">Parameter</th>
+            <th class="py-2 px-3 font-medium">Razorpay</th>
+            <th class="py-2 pl-3 font-medium">Cashfree Payments</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 dark:divide-zinc-800">
+          <tr>
+            <td class="py-2.5 pr-3 font-medium">Setup &amp; AMC</td>
+            <td class="py-2.5 px-3">₹0 / ₹0 (verified)</td>
+            <td class="py-2.5 pl-3">₹0 / ₹0 (verified)</td>
+          </tr>
+          <tr>
+            <td class="py-2.5 pr-3 font-medium">Domestic Cards / Netbanking / Standard Checkout</td>
+            <td class="py-2.5 px-3">{formatPercent(razorpay.fee_pct.value, 2)} + 18% GST = 2.36% (verified)</td>
+            <td class="py-2.5 pl-3">
+              ~1.95%–2.00% + 18% GST
+              <span class="ml-1 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">UNVERIFIED mode split</span>
+            </td>
+          </tr>
+          <tr>
+            <td class="py-2.5 pr-3 font-medium">UPI Notes</td>
+            <td class="py-2.5 px-3">2.00% standard checkout; 2.15% on RuPay Credit Card on UPI</td>
+            <td class="py-2.5 pl-3">0% UPI under standard regulatory/onboarding terms (check merchant quote)</td>
+          </tr>
+          <tr>
+            <td class="py-2.5 pr-3 font-medium">International Cards</td>
+            <td class="py-2.5 px-3">Up to 3.00% + 18% GST</td>
+            <td class="py-2.5 pl-3">~2.99% + 18% GST (verify currency conversion markup)</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="mt-3 text-[11px] text-slate-500 dark:text-zinc-400">
+        Sources: <a href={razorpay.fee_pct.source_url} target="_blank" rel="noopener noreferrer" class="underline">Razorpay Pricing</a> &amp; <a href={cashfree.fee_pct.source_url} target="_blank" rel="noopener noreferrer" class="underline">Cashfree Pricing</a> (checked {razorpay.fee_pct.last_verified}). Always confirm your onboarding quote because custom &gt;₹5L/mo volume rates and promotional 0% GMV waivers vary.
+      </p>
+    </section>
+
+    <section class="rounded-xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900 overflow-x-auto">
+      <h2 class="text-base font-semibold text-slate-900 dark:text-zinc-100">
+        Effective Monthly Fee Cost (Baseline 2.00% vs 1.95% UNVERIFIED, incl. 18% GST)
+      </h2>
+      <table class="mt-4 w-full text-left text-xs sm:text-sm tabular-nums">
+        <thead>
+          <tr class="border-b border-slate-200 text-slate-500 dark:border-zinc-800 dark:text-zinc-400">
+            <th class="py-2 pr-3 font-medium">Monthly GMV</th>
+            <th class="py-2 px-3 font-medium text-right">Razorpay (2.36%)</th>
+            <th class="py-2 px-3 font-medium text-right">Cashfree (2.301% est.)</th>
+            <th class="py-2 pl-3 font-medium text-right">Yearly Difference</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 dark:divide-zinc-800">
+          {gmvLevels.map((row) => (
+            <tr>
+              <td class="py-2.5 pr-3 font-medium">{row.label}</td>
+              <td class="py-2.5 px-3 text-right">{formatINR(row.rzpFees)}</td>
+              <td class="py-2.5 px-3 text-right">{formatINR(row.cfFees)}</td>
+              <td class="py-2.5 pl-3 text-right font-semibold text-emerald-700 dark:text-emerald-400">
+                {formatINR(row.yearlyDiff)}/yr
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+
+    <div class="flex flex-wrap items-center gap-3">
+      <a href={`/?${rzpQs}`} class="rounded-lg bg-indigo-700 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-800 dark:bg-indigo-600">
+        Calculate with Razorpay
+      </a>
+      <a href={`/?${cfQs}`} class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200">
+        Calculate with Cashfree
+      </a>
+      <a href={rzpAff.url} target="_blank" rel="noopener noreferrer sponsored" class="text-xs font-medium text-indigo-700 hover:underline dark:text-indigo-400">
+        {rzpAff.ctaText} ({rzpAff.label}) →
+      </a>
+      <a href={cfAff.url} target="_blank" rel="noopener noreferrer sponsored" class="text-xs font-medium text-indigo-700 hover:underline dark:text-indigo-400">
+        {cfAff.ctaText} ({cfAff.label}) →
+      </a>
+    </div>
+  </article>
+</BaseLayout>

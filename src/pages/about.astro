@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="About | India E-Com Profit & Fee Calculator"
+  description="Why we built a free, transparent, client-side e-commerce profit and GST calculator for Indian online sellers."
+  canonicalPath="/about"
+>
+  <article class="mx-auto max-w-3xl px-4 py-10 sm:px-6 space-y-6">
+    <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-zinc-50">
+      About India E-Com Profit
+    </h1>
+    <p class="text-sm sm:text-base leading-relaxed text-slate-600 dark:text-zinc-400">
+      Many Indian D2C founders and marketplace sellers calculate gross margin on paper—only to get surprised when 18% GST on gateway fees, RTO reverse shipping, wasted ad spend on returned orders, and third-party platform commissions eat into cash flow.
+    </p>
+    <p class="text-sm sm:text-base leading-relaxed text-slate-600 dark:text-zinc-400">
+      This tool is built to answer one question in under 30 seconds: <strong>what is your real profit in ₹, and where does every rupee go?</strong>
+    </p>
+    <h2 class="text-lg font-semibold text-slate-900 dark:text-zinc-100 pt-2">
+      Our Core Principles
+    </h2>
+    <ul class="list-disc pl-5 space-y-2 text-sm text-slate-600 dark:text-zinc-400">
+      <li><strong>No backend, no login, no paywall:</strong> Everything runs locally in your browser.</li>
+      <li><strong>No invented numbers:</strong> Every fee and tax rate cites its public source URL and verification date; category-dependent or unconfirmed defaults are explicitly labeled <strong>UNVERIFIED</strong> and can be overridden.</li>
+      <li><strong>Cost-first rankings:</strong> Provider comparisons are sorted strictly by lowest total monthly cost to the seller, never by affiliate payout.</li>
+    </ul>
+  </article>
+</BaseLayout>

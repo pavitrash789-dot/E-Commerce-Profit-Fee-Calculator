@@ -1,0 +1,210 @@
+{
+  "channels": [
+    {
+      "id": "own_website",
+      "name": "Own Website (Custom / WooCommerce)",
+      "short_name": "Own Website",
+      "category": "d2c",
+      "requires_gateway": true,
+      "commission_pct": {
+        "value": 0,
+        "verification_status": "VERIFIED",
+        "source_url": "https://woocommerce.com/pricing/",
+        "last_verified": "2026-12-14",
+        "note": "No per-order platform transaction fee charged by self-hosted sites."
+      },
+      "fixed_fee_per_order": {
+        "value": 0,
+        "verification_status": "VERIFIED",
+        "source_url": "https://woocommerce.com/pricing/",
+        "last_verified": "2026-12-14"
+      },
+      "monthly_fee_inr": {
+        "value": 0,
+        "verification_status": "UNVERIFIED",
+        "source_url": "https://woocommerce.com/pricing/",
+        "last_verified": "2026-12-14",
+        "note": "UNVERIFIED: Hosting/domain costs vary by provider; defaults to ₹0 so you can enter your exact monthly hosting cost."
+      },
+      "default_shipping_inr": {
+        "value": 60,
+        "verification_status": "UNVERIFIED",
+        "source_url": "https://www.shiprocket.in/pricing/",
+        "last_verified": "2026-12-14",
+        "note": "UNVERIFIED: Placeholder average 500g D2C courier rate; varies by pincode zone and weight."
+      }
+    },
+    {
+      "id": "shopify_basic",
+      "name": "Shopify Basic (India, Annual Plan)",
+      "short_name": "Shopify Basic",
+      "category": "d2c",
+      "requires_gateway": true,
+      "commission_pct": {
+        "value": 2.0,
+        "verification_status": "VERIFIED",
+        "source_url": "https://www.shopify.com/in/pricing",
+        "last_verified": "2026-12-14",
+        "note": "Shopify 3rd-party transaction fee on prepaid orders (Shopify Payments is unavailable in India; COD orders exempt)."
+      },
+      "fixed_fee_per_order": {
+        "value": 0,
+        "verification_status": "VERIFIED",
+        "source_url": "https://www.shopify.com/in/pricing",
+        "last_verified": "2026-12-14"
+      },
+      "monthly_fee_inr": {
+        "value": 1499,
+        "verification_status": "VERIFIED",
+        "source_url": "https://www.shopify.com/in/pricing",
+        "last_verified": "2026-12-14",
+        "note": "Annual billing equivalent (₹1,994/mo when billed monthly). +18% GST applies."
+      },
+      "default_shipping_inr": {
+        "value": 60,
+        "verification_status": "UNVERIFIED",
+        "source_url": "https://www.shiprocket.in/pricing/",
+        "last_verified": "2026-12-14",
+        "note": "UNVERIFIED: Placeholder average 500g courier rate; override with your actual courier rate."
+      }
+    },
+    {
+      "id": "shopify_grow",
+      "name": "Shopify Grow (India, Annual Plan)",
+      "short_name": "Shopify Grow",
+      "category": "d2c",
+      "requires_gateway": true,
+      "commission_pct": {
+        "value": 1.0,
+        "verification_status": "VERIFIED",
+        "source_url": "https://www.shopify.com/in/pricing",
+        "last_verified": "2026-12-14",
+        "note": "Shopify 3rd-party transaction fee on prepaid orders."
+      },
+      "fixed_fee_per_order": {
+        "value": 0,
+        "verification_status": "VERIFIED",
+        "source_url": "https://www.shopify.com/in/pricing",
+        "last_verified": "2026-12-14"
+      },
+      "monthly_fee_inr": {
+        "value": 5599,
+        "verification_status": "VERIFIED",
+        "source_url": "https://www.shopify.com/in/pricing",
+        "last_verified": "2026-12-14",
+        "note": "Annual billing equivalent (₹7,447/mo when billed monthly). +18% GST applies."
+      },
+      "default_shipping_inr": {
+        "value": 60,
+        "verification_status": "UNVERIFIED",
+        "source_url": "https://www.shiprocket.in/pricing/",
+        "last_verified": "2026-12-14",
+        "note": "UNVERIFIED: Placeholder average 500g courier rate; override with your actual courier rate."
+      }
+    },
+    {
+      "id": "shopify_advanced",
+      "name": "Shopify Advanced (India, Annual Plan)",
+      "short_name": "Shopify Advanced",
+      "category": "d2c",
+      "requires_gateway": true,
+      "commission_pct": {
+        "value": 0.6,
+        "verification_status": "VERIFIED",
+        "source_url": "https://www.shopify.com/in/pricing",
+        "last_verified": "2026-12-14",
+        "note": "Shopify 3rd-party transaction fee on prepaid orders."
+      },
+      "fixed_fee_per_order": {
+        "value": 0,
+        "verification_status": "VERIFIED",
+        "source_url": "https://www.shopify.com/in/pricing",
+        "last_verified": "2026-12-14"
+      },
+      "monthly_fee_inr": {
+        "value": 22680,
+        "verification_status": "VERIFIED",
+        "source_url": "https://www.shopify.com/in/pricing",
+        "last_verified": "2026-12-14",
+        "note": "Annual billing equivalent (₹30,164/mo when billed monthly). +18% GST applies."
+      },
+      "default_shipping_inr": {
+        "value": 60,
+        "verification_status": "UNVERIFIED",
+        "source_url": "https://www.shiprocket.in/pricing/",
+        "last_verified": "2026-12-14",
+        "note": "UNVERIFIED: Placeholder average 500g courier rate; override with your actual courier rate."
+      }
+    },
+    {
+      "id": "amazon_easy_ship",
+      "name": "Amazon India (Easy Ship)",
+      "short_name": "Amazon Easy Ship",
+      "category": "marketplace",
+      "requires_gateway": false,
+      "commission_pct": {
+        "value": 10.0,
+        "verification_status": "UNVERIFIED",
+        "source_url": "https://sell.amazon.in/fees-and-pricing",
+        "last_verified": "2026-12-14",
+        "note": "UNVERIFIED: Amazon referral fees vary by product category (0% on eligible sub-₹1,000 items, 2%–15%+ above ₹1,000). Override with your Seller Central category rate."
+      },
+      "fixed_fee_per_order": {
+        "value": 26,
+        "verification_status": "UNVERIFIED",
+        "source_url": "https://sell.amazon.in/fees-and-pricing",
+        "last_verified": "2026-12-14",
+        "note": "UNVERIFIED: Indicative closing fee estimate; exact Amazon closing fee depends on price slab and fulfillment mode."
+      },
+      "monthly_fee_inr": {
+        "value": 0,
+        "verification_status": "VERIFIED",
+        "source_url": "https://sell.amazon.in/fees-and-pricing",
+        "last_verified": "2026-12-14",
+        "note": "Amazon India charges ₹0 monthly subscription fee for standard sellers."
+      },
+      "default_shipping_inr": {
+        "value": 65,
+        "verification_status": "UNVERIFIED",
+        "source_url": "https://sell.amazon.in/fees-and-pricing",
+        "last_verified": "2026-12-14",
+        "note": "UNVERIFIED: Easy Ship weight handling varies by local/regional/national zone and weight slab (500g+)."
+      }
+    },
+    {
+      "id": "amazon_fba",
+      "name": "Amazon India (FBA)",
+      "short_name": "Amazon FBA",
+      "category": "marketplace",
+      "requires_gateway": false,
+      "commission_pct": {
+        "value": 10.0,
+        "verification_status": "UNVERIFIED",
+        "source_url": "https://sell.amazon.in/fees-and-pricing",
+        "last_verified": "2026-12-14",
+        "note": "UNVERIFIED: Amazon referral fees vary by category and price tier (0% on eligible sub-₹1,000 items). Override with Seller Central rate."
+      },
+      "fixed_fee_per_order": {
+        "value": 45,
+        "verification_status": "UNVERIFIED",
+        "source_url": "https://sell.amazon.in/fees-and-pricing",
+        "last_verified": "2026-12-14",
+        "note": "UNVERIFIED: Indicative combined FBA closing + pick-and-pack estimate; varies by price band, size tier, and storage."
+      },
+      "monthly_fee_inr": {
+        "value": 0,
+        "verification_status": "UNVERIFIED",
+        "source_url": "https://sell.amazon.in/fees-and-pricing",
+        "last_verified": "2026-12-14",
+        "note": "UNVERIFIED: FBA storage fees depend on cubic feet stored; enter your monthly FBA storage cost if applicable."
+      },
+      "default_shipping_inr": {
+        "value": 55,
+        "verification_status": "UNVERIFIED",
+        "source_url": "https://sell.amazon.in/fees-and-pricing",
+        "last_verified": "2026-12-14",
+        "note": "UNVERIFIED: FBA weight handling fee varies by zone and weight slab."
+      }
+    }
+  ]
+}

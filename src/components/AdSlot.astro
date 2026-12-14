@@ -1,0 +1,22 @@
+---
+import { AFFILIATE_CONFIG } from '../config/affiliates';
+
+interface Props {
+  slotId?: string;
+}
+
+const { slotId = AFFILIATE_CONFIG.adSlots.belowCalculatorId } = Astro.props;
+const enabled = AFFILIATE_CONFIG.adSlots.enabled;
+---
+
+{enabled && (
+  <aside
+    id={slotId}
+    aria-label="Sponsored placement"
+    class="mx-auto max-w-6xl px-4 py-4 sm:px-6"
+  >
+    <div class="rounded-xl border border-dashed border-slate-300 bg-slate-100/60 p-4 text-center text-xs text-slate-500 dark:border-zinc-700 dark:bg-zinc-900/60 dark:text-zinc-400">
+      Advertisement
+    </div>
+  </aside>
+)}

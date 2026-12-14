@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CalculatorWorkspace from '../components/CalculatorWorkspace.astro';
+import ComparisonBox from '../components/ComparisonBox.astro';
+import CsvExport from '../components/CsvExport.astro';
+import AdSlot from '../components/AdSlot.astro';
+import FormulaGuide, { homeFaqs } from '../components/FormulaGuide.astro';
+
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'E-Commerce Profit & Fee Calculator (India)',
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Any',
+    description:
+      'Calculate real net profit, GST, payment gateway fees, marketplace commissions, and return costs for Indian online sellers.',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: homeFaqs.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.a,
+      },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="E-Commerce Profit & Fee Calculator (India) | Real Net Margin in ₹"
+  description="Calculate real profit per order and month for Indian e-commerce sellers across Own Website, Shopify, and Amazon India—including GST, 18% fee GST, ads, shipping, and returns."
+  canonicalPath="/"
+  structuredData={structuredData}
+>
+  <CalculatorWorkspace>
+    <ComparisonBox slot="after-results" />
+    <CsvExport slot="after-results" />
+  </CalculatorWorkspace>
+
+  <AdSlot />
+  <FormulaGuide />
+</BaseLayout>

@@ -1,0 +1,144 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CompareNav from '../../components/CompareNav.astro';
+import { AFFILIATE_CONFIG } from '../../config/affiliates';
+import { calculateProfit, DEFAULT_INPUTS } from '../../lib/calculator';
+import { formatINR } from '../../lib/format';
+import { getGatewayById } from '../../lib/providers';
+import { serializeInputsToQuery } from '../../lib/urlState';
+
+const razorpay = getGatewayById('razorpay');
+const payu = getGatewayById('payu');
+
+const standardOrder = calculateProfit({
+  ...DEFAULT_INPUTS,
+  channel: 'own_website',
+  gateway: 'razorpay',
+  sellingPrice: 1500,
+  unitsPerMonth: 200,
+  returnRatePct: 0,
+});
+
+const intlOrEmiOrder = calculateProfit({
+  ...DEFAULT_INPUTS,
+  channel: 'own_website',
+  gateway: 'payu',
+  sellingPrice: 1500,
+  unitsPerMonth: 200,
+  returnRatePct: 0,
+  overrides: { gatewayFeePct: 3.0 },
+});
+
+const payuQs = serializeInputsToQuery({ ...DEFAULT_INPUTS, channel: 'own_website', gateway: 'payu' });
+const rzpQs = serializeInputsToQuery({ ...DEFAULT_INPUTS, channel: 'own_website', gateway: 'razorpay' });
+const payuAff = AFFILIATE_CONFIG.gateways.payu;
+const rzpAff = AFFILIATE_CONFIG.gateways.razorpay;
+---
+
+<BaseLayout
+  title="Razorpay vs PayU India Fees (2026) | Gateway Cost Breakdown"
+  description="Compare Razorpay and PayU India standard 2% domestic rates, 3% EMI/Amex/international pricing, UPI merchant onboarding rules, and T+2 settlement cycles."
+  canonicalPath="/compare/razorpay-vs-payu"
+>
+  <article class="mx-auto max-w-5xl px-4 py-8 sm:px-6 space-y-8">
+    <CompareNav currentSlug="razorpay-vs-payu" />
+
+    <header class="max-w-3xl">
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-zinc-50">
+        Razorpay vs PayU India: Standard &amp; Premium Mode Fees
+      </h1>
+      <p class="mt-2 text-sm sm:text-base leading-relaxed text-slate-600 dark:text-zinc-400">
+        On standard domestic plans, both Razorpay and PayU India charge <strong>2.00% + 18% GST (2.36% effective)</strong> on Visa/Mastercard/RuPay cards, net banking, and wallets, and <strong>3.00% + 18% GST (3.54% effective)</strong> on Amex, Diners, EMI, and international cards. Differences show up in UPI pricing disclosures, RuPay Credit Card on UPI, and custom enterprise slabs.
+      </p>
+    </header>
+
+    <section class="rounded-xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900 overflow-x-auto">
+      <h2 class="text-base font-semibold text-slate-900 dark:text-zinc-100">
+        Slab-by-Slab Fee Comparison
+      </h2>
+      <table class="mt-4 w-full text-left text-xs sm:text-sm">
+        <thead>
+          <tr class="border-b border-slate-200 text-slate-500 dark:border-zinc-800 dark:text-zinc-400">
+            <th class="py-2 pr-3 font-medium">Payment Method</th>
+            <th class="py-2 px-3 font-medium">Razorpay</th>
+            <th class="py-2 pl-3 font-medium">PayU India</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 dark:divide-zinc-800">
+          <tr>
+            <td class="py-2.5 pr-3 font-medium">Setup &amp; Annual Fee</td>
+            <td class="py-2.5 px-3">₹0 / ₹0</td>
+            <td class="py-2.5 pl-3">₹0 / ₹0</td>
+          </tr>
+          <tr>
+            <td class="py-2.5 pr-3 font-medium">Domestic Cards / Netbanking / Wallets</td>
+            <td class="py-2.5 px-3">2.00% + 18% GST (2.36%)</td>
+            <td class="py-2.5 pl-3">2.00% + 18% GST (2.36%)</td>
+          </tr>
+          <tr>
+            <td class="py-2.5 pr-3 font-medium">UPI Merchant Pricing</td>
+            <td class="py-2.5 px-3">2.00% standard checkout; 2.15% RuPay CC on UPI</td>
+            <td class="py-2.5 pl-3">
+              Category &amp; onboarding dependent
+              <span class="ml-1 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">UNVERIFIED</span>
+            </td>
+          </tr>
+          <tr>
+            <td class="py-2.5 pr-3 font-medium">Amex, Diners, EMI &amp; International</td>
+            <td class="py-2.5 px-3">3.00% + 18% GST (3.54%)</td>
+            <td class="py-2.5 pl-3">3.00% + 18% GST (3.54%)</td>
+          </tr>
+          <tr>
+            <td class="py-2.5 pr-3 font-medium">Standard Settlement</td>
+            <td class="py-2.5 px-3">T+2 working days (instant options available)</td>
+            <td class="py-2.5 pl-3">T+2 working days (priority options available)</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="mt-3 text-[11px] text-slate-500 dark:text-zinc-400">
+        Sources: <a href={razorpay.fee_pct.source_url} target="_blank" rel="noopener noreferrer" class="underline">Razorpay Pricing</a> &amp; <a href={payu.fee_pct.source_url} target="_blank" rel="noopener noreferrer" class="underline">PayU India Pricing</a> (checked {payu.fee_pct.last_verified}).
+      </p>
+    </section>
+
+    <section class="grid gap-4 md:grid-cols-2">
+      <div class="rounded-xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
+        <h2 class="text-sm font-semibold text-slate-900 dark:text-zinc-100">
+          2% Domestic Slab Impact (200 orders × ₹1,500)
+        </h2>
+        <p class="mt-2 text-2xl font-bold tabular-nums text-slate-900 dark:text-zinc-50">
+          {formatINR(standardOrder.monthly.totalFeesInclGst)}/mo
+        </p>
+        <p class="mt-1 text-xs text-slate-600 dark:text-zinc-400">
+          Identical on both Razorpay and PayU standard domestic cards/netbanking (₹3,00,000 × 2.36%).
+        </p>
+      </div>
+
+      <div class="rounded-xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
+        <h2 class="text-sm font-semibold text-slate-900 dark:text-zinc-100">
+          3% EMI / Amex / International Slab Impact (same volume)
+        </h2>
+        <p class="mt-2 text-2xl font-bold tabular-nums text-amber-700 dark:text-amber-400">
+          {formatINR(intlOrEmiOrder.monthly.totalFeesInclGst)}/mo
+        </p>
+        <p class="mt-1 text-xs text-slate-600 dark:text-zinc-400">
+          High-ticket brands with heavy Credit Card EMI or Amex share pay 1.18% more per order (override Gateway % in the calculator to model this).
+        </p>
+      </div>
+    </section>
+
+    <div class="flex flex-wrap items-center gap-3">
+      <a href={`/?${rzpQs}`} class="rounded-lg bg-indigo-700 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-800 dark:bg-indigo-600">
+        Model Razorpay in Calculator
+      </a>
+      <a href={`/?${payuQs}`} class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200">
+        Model PayU in Calculator
+      </a>
+      <a href={rzpAff.url} target="_blank" rel="noopener noreferrer sponsored" class="text-xs font-medium text-indigo-700 hover:underline dark:text-indigo-400">
+        {rzpAff.ctaText} ({rzpAff.label}) →
+      </a>
+      <a href={payuAff.url} target="_blank" rel="noopener noreferrer" class="text-xs font-medium text-slate-600 hover:underline dark:text-zinc-400">
+        {payuAff.ctaText} ({payuAff.label}) →
+      </a>
+    </div>
+  </article>
+</BaseLayout>

@@ -1,0 +1,34 @@
+---
+interface Props {
+  currentSlug?: string;
+}
+
+const { currentSlug } = Astro.props;
+
+const pages = [
+  { slug: 'shopify-vs-own-website', label: 'Shopify vs Own Website' },
+  { slug: 'amazon-india-vs-shopify', label: 'Amazon India vs Shopify' },
+  { slug: 'razorpay-vs-cashfree', label: 'Razorpay vs Cashfree' },
+  { slug: 'razorpay-vs-payu', label: 'Razorpay vs PayU' },
+  { slug: 'amazon-fba-vs-easy-ship', label: 'Amazon FBA vs Easy Ship' },
+];
+---
+
+<nav aria-label="Fee comparison guides" class="mb-6 flex flex-wrap gap-2">
+  {pages.map((p) => {
+    const active = currentSlug === p.slug;
+    return (
+      <a
+        href={`/compare/${p.slug}`}
+        class:list={[
+          'rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors',
+          active
+            ? 'border-indigo-700 bg-indigo-700 text-white dark:border-indigo-500 dark:bg-indigo-600'
+            : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800',
+        ]}
+      >
+        {p.label}
+      </a>
+    );
+  })}
+</nav>

@@ -1,0 +1,96 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { CHANNELS, GATEWAYS, GST_DATA, SHIPPING_DATA } from '../lib/providers';
+---
+
+<BaseLayout
+  title="Methodology & Data Sources | India E-Com Profit"
+  description="Exact formulas, GST treatment, return cost math, and verified/UNVERIFIED official fee data sources used by the calculator."
+  canonicalPath="/methodology"
+>
+  <article class="mx-auto max-w-5xl px-4 py-10 sm:px-6 space-y-10">
+    <header class="max-w-3xl">
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-zinc-50">
+        Calculation Methodology &amp; Official Data Sources
+      </h1>
+      <p class="mt-2 text-sm sm:text-base leading-relaxed text-slate-600 dark:text-zinc-400">
+        All calculations are pure functions tested with Vitest. Below are the exact modeling assumptions and the source record for every fee and GST figure in <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs dark:bg-zinc-800">src/data/*.json</code>.
+      </p>
+    </header>
+
+    <section class="rounded-xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900 space-y-3 text-sm text-slate-600 dark:text-zinc-400">
+      <h2 class="text-base font-semibold text-slate-900 dark:text-zinc-100">Key Modeling Assumptions</h2>
+      <ul class="list-disc pl-5 space-y-2">
+        <li><strong>GST Inclusive vs Exclusive:</strong> Gateway and channel percentage fees are applied to the gross checkout total paid by the customer, while Net Profit is measured against ex-GST taxable revenue (since output GST is remitted to the government).</li>
+        <li><strong>18% GST on Fees:</strong> Platform subscriptions, 3rd-party transaction fees, marketplace fees, and payment gateway MDR all attract 18% GST in India. The calculator includes this 18% GST inside total fees by default so cash outflow is never underestimated (GST-registered sellers who claim ITC can inspect the separate GST-on-fees line or set GST on fees to 0% in Overrides).</li>
+        <li><strong>Return / RTO Economics:</strong> On returned orders, forward shipping, packaging, ad spend, and reverse shipping are treated as lost costs, while product COGS is assumed restocked (if you experience damaged stock on returns, include that average loss per order in COGS or reverse shipping).</li>
+      </ul>
+    </section>
+
+    <section class="rounded-xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900 overflow-x-auto">
+      <h2 class="text-base font-semibold text-slate-900 dark:text-zinc-100">
+        Channel &amp; Payment Gateway Data Sources
+      </h2>
+      <table class="mt-4 w-full text-left text-xs sm:text-sm">
+        <thead>
+          <tr class="border-b border-slate-200 text-slate-500 dark:border-zinc-800 dark:text-zinc-400">
+            <th class="py-2 pr-3 font-medium">Provider</th>
+            <th class="py-2 px-3 font-medium">Variable Rate</th>
+            <th class="py-2 px-3 font-medium">Fixed / Monthly</th>
+            <th class="py-2 px-3 font-medium">Status</th>
+            <th class="py-2 pl-3 font-medium">Verified Source</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 dark:divide-zinc-800">
+          {CHANNELS.map((ch) => (
+            <tr>
+              <td class="py-2.5 pr-3 font-medium text-slate-900 dark:text-zinc-100">{ch.name}</td>
+              <td class="py-2.5 px-3 tabular-nums">{ch.commission_pct.value}%</td>
+              <td class="py-2.5 px-3 tabular-nums">₹{ch.fixed_fee_per_order.value}/order · ₹{ch.monthly_fee_inr.value}/mo</td>
+              <td class="py-2.5 px-3">
+                <span class:list={[
+                  'rounded px-1.5 py-0.5 text-[10px] font-semibold',
+                  ch.commission_pct.verification_status === 'VERIFIED' && ch.monthly_fee_inr.verification_status === 'VERIFIED'
+                    ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+                    : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300',
+                ]}>
+                  {ch.commission_pct.verification_status === 'VERIFIED' && ch.monthly_fee_inr.verification_status === 'VERIFIED' ? 'VERIFIED' : 'UNVERIFIED'}
+                </span>
+              </td>
+              <td class="py-2.5 pl-3 text-xs">
+                <a href={ch.commission_pct.source_url} target="_blank" rel="noopener noreferrer" class="text-indigo-700 hover:underline dark:text-indigo-400">
+                  Source ({ch.commission_pct.last_verified})
+                </a>
+              </td>
+            </tr>
+          ))}
+          {GATEWAYS.map((gw) => (
+            <tr>
+              <td class="py-2.5 pr-3 font-medium text-slate-900 dark:text-zinc-100">{gw.name}</td>
+              <td class="py-2.5 px-3 tabular-nums">{gw.fee_pct.value}%</td>
+              <td class="py-2.5 px-3 tabular-nums">₹{gw.fixed_fee_inr.value}/order · ₹0/mo</td>
+              <td class="py-2.5 px-3">
+                <span class:list={[
+                  'rounded px-1.5 py-0.5 text-[10px] font-semibold',
+                  gw.fee_pct.verification_status === 'VERIFIED'
+                    ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+                    : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300',
+                ]}>
+                  {gw.fee_pct.verification_status}
+                </span>
+              </td>
+              <td class="py-2.5 pl-3 text-xs">
+                <a href={gw.fee_pct.source_url} target="_blank" rel="noopener noreferrer" class="text-indigo-700 hover:underline dark:text-indigo-400">
+                  Source ({gw.fee_pct.last_verified})
+                </a>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="mt-4 text-xs text-slate-500 dark:text-zinc-400">
+        GST rates verified against <a href={GST_DATA.fee_gst_rate.source_url} target="_blank" rel="noopener noreferrer" class="underline">{GST_DATA.fee_gst_rate.source_url}</a> ({GST_DATA.fee_gst_rate.last_verified}). Logistics references: {SHIPPING_DATA.couriers.map((c) => c.name).join(', ')}.
+      </p>
+    </section>
+  </article>
+</BaseLayout>

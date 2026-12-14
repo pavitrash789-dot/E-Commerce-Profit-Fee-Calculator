@@ -1,0 +1,35 @@
+---
+import { DEFAULT_INPUTS } from '../lib/calculator';
+import { formatINR } from '../lib/format';
+import { generateTwelveMonthProjection } from '../lib/projection';
+
+const rows = generateTwelveMonthProjection(DEFAULT_INPUTS);
+const yearNetProfit = rows[rows.length - 1]?.cumulativeProfitInr ?? 0;
+const yearRevenue = rows.reduce((sum, r) => sum + r.netRevenueExGstInr, 0);
+---
+
+<section
+  aria-labelledby="csv-export-heading"
+  class="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+>
+  <div>
+    <h2 id="csv-export-heading" class="text-sm font-semibold text-slate-900 dark:text-zinc-100">
+      Free 12-Month Profit Projection
+    </h2>
+    <p class="mt-0.5 text-xs text-slate-600 dark:text-zinc-400 tabular-nums">
+      Year-1 Net Revenue: <strong id="csv-year-rev" class="text-slate-900 dark:text-zinc-100">{formatINR(yearRevenue)}</strong>
+      · Year-1 Net Profit: <strong id="csv-year-profit" class="text-slate-900 dark:text-zinc-100">{formatINR(yearNetProfit)}</strong>
+    </p>
+  </div>
+
+  <button
+    type="button"
+    id="download-csv-btn"
+    class="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs sm:text-sm font-semibold text-slate-800 shadow-xs transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-600 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:hover:bg-zinc-800 shrink-0"
+  >
+    <svg class="h-4 w-4 text-indigo-700 dark:text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+    <span>Download 12-Month CSV</span>
+  </button>
+</section>

@@ -1,0 +1,584 @@
+---
+import { DEFAULT_INPUTS, calculateProfit } from '../lib/calculator';
+import { formatINR, formatPercent } from '../lib/format';
+import { CHANNELS, GATEWAYS, GST_DATA } from '../lib/providers';
+
+const initial = calculateProfit(DEFAULT_INPUTS);
+---
+
+<section aria-labelledby="calc-heading" class="mx-auto max-w-6xl px-4 pt-5 pb-10 sm:px-6 sm:pt-7">
+  <!-- Compact top bar: no long intro, calculator & results immediately above the fold -->
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-5">
+    <div>
+      <h1 id="calc-heading" class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-zinc-50">
+        E-Commerce Profit &amp; Fee Calculator (India)
+      </h1>
+      <p class="mt-0.5 text-sm text-slate-600 dark:text-zinc-400">
+        Real net profit in ₹ after GST, gateway &amp; platform fees, 18% fee GST, ads, shipping, and returns.
+      </p>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <button
+        type="button"
+        id="copy-link-btn"
+        class="inline-flex items-center gap-1.5 rounded-lg border border-indigo-700 bg-indigo-700 px-3.5 py-2 text-sm font-medium text-white shadow-xs transition-colors hover:bg-indigo-800 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 dark:border-indigo-500 dark:bg-indigo-600 dark:hover:bg-indigo-500 dark:focus:ring-offset-zinc-950"
+      >
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span id="copy-link-label">Copy link</span>
+      </button>
+
+      <button
+        type="button"
+        id="reset-all-btn"
+        class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
+      >
+        Reset
+      </button>
+    </div>
+  </div>
+
+  <!-- Main 2-column workspace: Inputs left, Live Results + Chart right -->
+  <div class="grid gap-6 lg:grid-cols-12 lg:items-start">
+    <!-- INPUT PANEL -->
+    <form
+      id="calculator-form"
+      class="lg:col-span-5 rounded-xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900"
+      novalidate
+    >
+      <div class="space-y-4">
+        <!-- Price & Cost row -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="input-selling-price" class="block text-xs font-medium text-slate-700 dark:text-zinc-300">
+              Selling Price (₹)
+            </label>
+            <input
+              id="input-selling-price"
+              name="sellingPrice"
+              type="number"
+              min="0"
+              step="1"
+              inputmode="decimal"
+              value={DEFAULT_INPUTS.sellingPrice}
+              class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium tabular-nums text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-indigo-400"
+            />
+          </div>
+
+          <div>
+            <label for="input-product-cost" class="block text-xs font-medium text-slate-700 dark:text-zinc-300">
+              Product Cost / COGS (₹)
+            </label>
+            <input
+              id="input-product-cost"
+              name="productCost"
+              type="number"
+              min="0"
+              step="1"
+              inputmode="decimal"
+              value={DEFAULT_INPUTS.productCost}
+              class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium tabular-nums text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-indigo-400"
+            />
+          </div>
+        </div>
+
+        <!-- Units & Return Rate row -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="input-units" class="block text-xs font-medium text-slate-700 dark:text-zinc-300">
+              Units per Month
+            </label>
+            <input
+              id="input-units"
+              name="unitsPerMonth"
+              type="number"
+              min="0"
+              step="1"
+              inputmode="numeric"
+              value={DEFAULT_INPUTS.unitsPerMonth}
+              class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium tabular-nums text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-indigo-400"
+            />
+          </div>
+
+          <div>
+            <label for="input-return-rate" class="block text-xs font-medium text-slate-700 dark:text-zinc-300">
+              Return / RTO Rate (%)
+            </label>
+            <input
+              id="input-return-rate"
+              name="returnRatePct"
+              type="number"
+              min="0"
+              max="100"
+              step="0.5"
+              inputmode="decimal"
+              value={DEFAULT_INPUTS.returnRatePct}
+              class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium tabular-nums text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-indigo-400"
+            />
+          </div>
+        </div>
+
+        <!-- Sales Channel & Payment Gateway -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="input-channel" class="block text-xs font-medium text-slate-700 dark:text-zinc-300">
+              Sales Channel
+            </label>
+            <select
+              id="input-channel"
+              name="channel"
+              class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-indigo-400"
+            >
+              {CHANNELS.map((ch) => (
+                <option value={ch.id} selected={ch.id === DEFAULT_INPUTS.channel}>
+                  {ch.short_name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label for="input-gateway" class="block text-xs font-medium text-slate-700 dark:text-zinc-300">
+              Payment Gateway
+            </label>
+            <select
+              id="input-gateway"
+              name="gateway"
+              class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-indigo-400"
+            >
+              {GATEWAYS.map((gw) => (
+                <option value={gw.id} selected={gw.id === DEFAULT_INPUTS.gateway}>
+                  {gw.short_name}
+                </option>
+              ))}
+            </select>
+            <p id="gateway-disabled-note" class="mt-1 hidden text-[11px] text-slate-500 dark:text-zinc-400">
+              Handled inside Amazon fees.
+            </p>
+          </div>
+        </div>
+
+        <!-- Shipping, Packaging, Ad Spend -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="input-shipping" class="block text-xs font-medium text-slate-700 dark:text-zinc-300">
+              Shipping (₹)
+            </label>
+            <input
+              id="input-shipping"
+              name="shippingPerOrder"
+              type="number"
+              min="0"
+              step="1"
+              inputmode="decimal"
+              value={DEFAULT_INPUTS.shippingPerOrder}
+              class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium tabular-nums text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-indigo-400"
+            />
+          </div>
+
+          <div>
+            <label for="input-packaging" class="block text-xs font-medium text-slate-700 dark:text-zinc-300">
+              Packaging (₹)
+            </label>
+            <input
+              id="input-packaging"
+              name="packagingPerOrder"
+              type="number"
+              min="0"
+              step="1"
+              inputmode="decimal"
+              value={DEFAULT_INPUTS.packagingPerOrder}
+              class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium tabular-nums text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-indigo-400"
+            />
+          </div>
+
+          <div>
+            <label for="input-ad-spend" class="block text-xs font-medium text-slate-700 dark:text-zinc-300">
+              Ad Spend / Order (₹)
+            </label>
+            <input
+              id="input-ad-spend"
+              name="adSpendPerOrder"
+              type="number"
+              min="0"
+              step="1"
+              inputmode="decimal"
+              value={DEFAULT_INPUTS.adSpendPerOrder}
+              class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium tabular-nums text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-indigo-400"
+            />
+          </div>
+        </div>
+
+        <!-- GST Rate & Mode -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
+          <div>
+            <label for="input-gst-rate" class="block text-xs font-medium text-slate-700 dark:text-zinc-300">
+              Product GST Rate (%)
+            </label>
+            <select
+              id="input-gst-rate"
+              name="gstRatePct"
+              class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium tabular-nums text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-indigo-400"
+            >
+              {GST_DATA.product_slabs.map((slab) => (
+                <option value={slab.rate_pct} selected={slab.rate_pct === DEFAULT_INPUTS.gstRatePct}>
+                  {slab.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <span class="block text-xs font-medium text-slate-700 dark:text-zinc-300">
+              Selling Price GST Mode
+            </span>
+            <div
+              role="group"
+              aria-label="Selling price GST mode"
+              class="mt-1 grid grid-cols-2 rounded-lg border border-slate-300 bg-slate-100 p-0.5 dark:border-zinc-700 dark:bg-zinc-950"
+            >
+              <button
+                type="button"
+                data-gst-mode="inclusive"
+                aria-pressed="true"
+                class="gst-mode-btn rounded-md px-3 py-1.5 text-xs font-semibold transition-colors bg-white text-indigo-700 shadow-xs dark:bg-zinc-800 dark:text-indigo-300"
+              >
+                GST Inclusive
+              </button>
+              <button
+                type="button"
+                data-gst-mode="exclusive"
+                aria-pressed="false"
+                class="gst-mode-btn rounded-md px-3 py-1.5 text-xs font-semibold transition-colors text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+              >
+                GST Exclusive
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fee Override Drawer -->
+        <details id="fee-overrides-drawer" class="rounded-lg border border-slate-200 bg-slate-50/70 dark:border-zinc-800 dark:bg-zinc-950/60">
+          <summary class="flex cursor-pointer items-center justify-between px-3.5 py-2.5 text-xs font-semibold text-slate-700 hover:text-slate-900 dark:text-zinc-300 dark:hover:text-zinc-100 select-none">
+            <span>Override default fees &amp; reverse shipping</span>
+            <span id="unverified-badge" class="hidden rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+              UNVERIFIED DEFAULTS ACTIVE
+            </span>
+          </summary>
+
+          <div class="border-t border-slate-200 px-3.5 py-3 space-y-3 dark:border-zinc-800">
+            <p class="text-[11px] leading-relaxed text-slate-600 dark:text-zinc-400">
+              Leave blank to use verified or indicative defaults for the selected channel and gateway.
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="ov-channel-pct" class="block text-[11px] font-medium text-slate-600 dark:text-zinc-400">
+                  Channel Commission (%)
+                </label>
+                <input
+                  id="ov-channel-pct"
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="0.1"
+                  placeholder={String(initial.effectiveRates.channelCommissionPct)}
+                  class="mt-1 block w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs tabular-nums text-slate-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                />
+              </div>
+
+              <div>
+                <label for="ov-channel-fixed" class="block text-[11px] font-medium text-slate-600 dark:text-zinc-400">
+                  Channel Fixed Fee / Order (₹)
+                </label>
+                <input
+                  id="ov-channel-fixed"
+                  type="number"
+                  min="0"
+                  step="1"
+                  placeholder={String(initial.effectiveRates.channelFixedFeePerOrder)}
+                  class="mt-1 block w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs tabular-nums text-slate-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                />
+              </div>
+
+              <div>
+                <label for="ov-monthly-fee" class="block text-[11px] font-medium text-slate-600 dark:text-zinc-400">
+                  Monthly Platform Fee (₹)
+                </label>
+                <input
+                  id="ov-monthly-fee"
+                  type="number"
+                  min="0"
+                  step="1"
+                  placeholder={String(initial.effectiveRates.monthlyPlatformFee)}
+                  class="mt-1 block w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs tabular-nums text-slate-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                />
+              </div>
+
+              <div>
+                <label for="ov-gateway-pct" class="block text-[11px] font-medium text-slate-600 dark:text-zinc-400">
+                  Gateway Fee (%)
+                </label>
+                <input
+                  id="ov-gateway-pct"
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="0.05"
+                  placeholder={String(initial.effectiveRates.gatewayFeePct)}
+                  class="mt-1 block w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs tabular-nums text-slate-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                />
+              </div>
+
+              <div>
+                <label for="ov-gateway-fixed" class="block text-[11px] font-medium text-slate-600 dark:text-zinc-400">
+                  Gateway Fixed Fee (₹)
+                </label>
+                <input
+                  id="ov-gateway-fixed"
+                  type="number"
+                  min="0"
+                  step="1"
+                  placeholder={String(initial.effectiveRates.gatewayFixedFeePerOrder)}
+                  class="mt-1 block w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs tabular-nums text-slate-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                />
+              </div>
+
+              <div>
+                <label for="ov-fee-gst" class="block text-[11px] font-medium text-slate-600 dark:text-zinc-400">
+                  GST on Fees (%)
+                </label>
+                <input
+                  id="ov-fee-gst"
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="1"
+                  placeholder={String(initial.effectiveRates.feeGstPct)}
+                  class="mt-1 block w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs tabular-nums text-slate-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                />
+              </div>
+
+              <div class="sm:col-span-2">
+                <label for="ov-reverse-shipping" class="block text-[11px] font-medium text-slate-600 dark:text-zinc-400">
+                  Reverse / RTO Shipping per Return (₹) — defaults to forward shipping
+                </label>
+                <input
+                  id="ov-reverse-shipping"
+                  type="number"
+                  min="0"
+                  step="1"
+                  placeholder={String(DEFAULT_INPUTS.shippingPerOrder)}
+                  class="mt-1 block w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs tabular-nums text-slate-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                />
+              </div>
+            </div>
+
+            <div class="flex justify-end">
+              <button
+                type="button"
+                id="reset-overrides-btn"
+                class="text-xs font-medium text-indigo-700 hover:underline dark:text-indigo-400"
+              >
+                Clear overrides
+              </button>
+            </div>
+          </div>
+        </details>
+      </div>
+    </form>
+
+    <!-- LIVE RESULTS PANEL -->
+    <div class="lg:col-span-7 space-y-5">
+      <!-- Loss Warning Banner -->
+      <div
+        id="loss-warning-banner"
+        role="alert"
+        class:list={[
+          'rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-900 dark:border-rose-900/70 dark:bg-rose-950/60 dark:text-rose-200',
+          initial.isLoss ? 'flex items-start gap-2.5' : 'hidden',
+        ]}
+      >
+        <svg class="h-5 w-5 shrink-0 text-rose-600 dark:text-rose-400 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <div>
+          <p class="font-semibold">You are losing money at these numbers.</p>
+          <p id="loss-warning-detail" class="mt-0.5 text-xs text-rose-800 dark:text-rose-300">
+            Raise your selling price or cut ad spend / return rate to reach break-even.
+          </p>
+        </div>
+      </div>
+
+      <!-- Validation / Edge-case Warnings -->
+      <div
+        id="input-warnings-box"
+        aria-live="polite"
+        class="hidden rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/50 dark:text-amber-200"
+      >
+        <ul id="input-warnings-list" class="list-disc pl-4 space-y-0.5"></ul>
+      </div>
+
+      <!-- Headline Metrics Card -->
+      <div class="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
+        <div class="grid gap-6 sm:grid-cols-2">
+          <div>
+            <p class="text-xs font-medium text-slate-500 dark:text-zinc-400">
+              Net Profit per Month
+            </p>
+            <p
+              id="out-profit-month"
+              class:list={[
+                'mt-1 text-3xl sm:text-4xl font-bold tracking-tight tabular-nums',
+                initial.isLoss
+                  ? 'text-rose-700 dark:text-rose-400'
+                  : 'text-emerald-700 dark:text-emerald-400',
+              ]}
+            >
+              {formatINR(initial.monthly.netProfit)}
+            </p>
+          </div>
+
+          <div>
+            <p class="text-xs font-medium text-slate-500 dark:text-zinc-400">
+              Net Profit per Shipped Order
+            </p>
+            <p
+              id="out-profit-order"
+              class:list={[
+                'mt-1 text-3xl sm:text-4xl font-bold tracking-tight tabular-nums',
+                initial.perShippedOrder.netProfit < 0
+                  ? 'text-rose-700 dark:text-rose-400'
+                  : 'text-slate-900 dark:text-zinc-50',
+              ]}
+            >
+              {formatINR(initial.perShippedOrder.netProfit)}
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-6 grid grid-cols-3 gap-4 border-t border-slate-200 pt-5 dark:border-zinc-800">
+          <div>
+            <p class="text-xs font-medium text-slate-500 dark:text-zinc-400">Net Margin</p>
+            <p id="out-margin" class="mt-1 text-lg sm:text-xl font-semibold tabular-nums text-slate-900 dark:text-zinc-100">
+              {formatPercent(initial.marginPct, 1)}
+            </p>
+          </div>
+
+          <div>
+            <p class="text-xs font-medium text-slate-500 dark:text-zinc-400">Break-Even Price</p>
+            <p id="out-breakeven-price" class="mt-1 text-lg sm:text-xl font-semibold tabular-nums text-slate-900 dark:text-zinc-100">
+              {initial.breakEvenSellingPrice !== null ? formatINR(initial.breakEvenSellingPrice) : '—'}
+            </p>
+          </div>
+
+          <div>
+            <p class="text-xs font-medium text-slate-500 dark:text-zinc-400">Break-Even Ad Spend</p>
+            <p id="out-breakeven-ad" class="mt-1 text-lg sm:text-xl font-semibold tabular-nums text-slate-900 dark:text-zinc-100">
+              {initial.breakEvenAdSpend !== null ? formatINR(initial.breakEvenAdSpend) : '—'}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cost Breakdown Chart + Line Table -->
+      <div class="grid gap-5 md:grid-cols-12">
+        <div class="md:col-span-5 rounded-xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900 flex flex-col">
+          <h2 class="text-sm font-semibold text-slate-900 dark:text-zinc-100">
+            Where Your Money Goes
+          </h2>
+          <p class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+            Monthly cost &amp; profit split
+          </p>
+          <div class="relative mt-4 flex-1 min-h-[220px] flex items-center justify-center">
+            <canvas id="cost-breakdown-chart" aria-label="Cost breakdown chart"></canvas>
+          </div>
+        </div>
+
+        <div class="md:col-span-7 rounded-xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-slate-900 dark:text-zinc-100">
+              Order &amp; Monthly Breakdown
+            </h2>
+            <span id="out-unverified-tag" class="hidden rounded bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+              Includes UNVERIFIED defaults
+            </span>
+          </div>
+
+          <div class="mt-3 overflow-x-auto">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500 dark:border-zinc-800 dark:text-zinc-400">
+                  <th class="py-2 pr-2 font-medium">Component</th>
+                  <th class="py-2 pl-3 font-medium text-right whitespace-nowrap">Per Order</th>
+                  <th class="py-2 pl-3 font-medium text-right whitespace-nowrap">Monthly</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-zinc-800/80 tabular-nums">
+                <tr>
+                  <td class="py-2 pr-2 text-slate-700 dark:text-zinc-300">Retained Net Revenue (ex-GST)</td>
+                  <td id="row-rev-order" class="py-2 pl-3 text-right font-medium whitespace-nowrap">{formatINR(initial.perShippedOrder.retainedRevenueExGst)}</td>
+                  <td id="row-rev-month" class="py-2 pl-3 text-right font-medium whitespace-nowrap">{formatINR(initial.monthly.retainedRevenueExGst)}</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-2 text-slate-600 dark:text-zinc-400">Product Cost (COGS)</td>
+                  <td id="row-cogs-order" class="py-2 pl-3 text-right whitespace-nowrap">{formatINR(initial.perShippedOrder.productCost)}</td>
+                  <td id="row-cogs-month" class="py-2 pl-3 text-right whitespace-nowrap">{formatINR(initial.monthly.productCost)}</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-2 text-slate-600 dark:text-zinc-400">
+                    Platform &amp; PG Fees <span class="text-[11px] text-slate-400 dark:text-zinc-500">(incl. 18% GST)</span>
+                  </td>
+                  <td id="row-fees-order" class="py-2 pl-3 text-right whitespace-nowrap">{formatINR(initial.perShippedOrder.totalFeesInclGst)}</td>
+                  <td id="row-fees-month" class="py-2 pl-3 text-right whitespace-nowrap">{formatINR(initial.monthly.totalFeesInclGst)}</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-2 text-slate-600 dark:text-zinc-400">
+                    <span class="pl-2 text-xs text-slate-500 dark:text-zinc-400">↳ GST on Fees (18%)</span>
+                  </td>
+                  <td id="row-feegst-order" class="py-2 pl-3 text-right text-xs text-slate-500 dark:text-zinc-400 whitespace-nowrap">{formatINR(initial.perShippedOrder.feeGst)}</td>
+                  <td id="row-feegst-month" class="py-2 pl-3 text-right text-xs text-slate-500 dark:text-zinc-400 whitespace-nowrap">{formatINR(initial.monthly.feeGst)}</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-2 text-slate-600 dark:text-zinc-400">Shipping &amp; Packaging (Kept)</td>
+                  <td id="row-ship-order" class="py-2 pl-3 text-right whitespace-nowrap">{formatINR(initial.perShippedOrder.keptShippingAndPackaging)}</td>
+                  <td id="row-ship-month" class="py-2 pl-3 text-right whitespace-nowrap">{formatINR(initial.monthly.keptShippingAndPackaging)}</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-2 text-slate-600 dark:text-zinc-400">Ad Spend (Kept)</td>
+                  <td id="row-ad-order" class="py-2 pl-3 text-right whitespace-nowrap">{formatINR(initial.perShippedOrder.keptAdSpend)}</td>
+                  <td id="row-ad-month" class="py-2 pl-3 text-right whitespace-nowrap">{formatINR(initial.monthly.keptAdSpend)}</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-2 text-slate-600 dark:text-zinc-400">Cost of Returns (RTO &amp; Reverse)</td>
+                  <td id="row-ret-order" class="py-2 pl-3 text-right whitespace-nowrap">{formatINR(initial.perShippedOrder.returnCost)}</td>
+                  <td id="row-ret-month" class="py-2 pl-3 text-right whitespace-nowrap">{formatINR(initial.monthly.returnCost)}</td>
+                </tr>
+                <tr class="bg-slate-50/80 dark:bg-zinc-950/60 font-semibold">
+                  <td class="py-2 pr-2 text-slate-900 dark:text-zinc-100">Net Profit</td>
+                  <td id="row-net-order" class="py-2 pl-3 text-right whitespace-nowrap">{formatINR(initial.perShippedOrder.netProfit)}</td>
+                  <td id="row-net-month" class="py-2 pl-3 text-right whitespace-nowrap">{formatINR(initial.monthly.netProfit)}</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-2 text-xs text-slate-500 dark:text-zinc-400">Output GST Collected (to Govt)</td>
+                  <td id="row-gst-order" class="py-2 pl-3 text-right text-xs text-slate-500 dark:text-zinc-400 whitespace-nowrap">{formatINR(initial.outputGstPerRetainedOrder * initial.retainedShare)}</td>
+                  <td id="row-gst-month" class="py-2 pl-3 text-right text-xs text-slate-500 dark:text-zinc-400 whitespace-nowrap">{formatINR(initial.monthly.outputGstRemitted)}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stage 3 placeholders (Comparison Box + CSV Export) -->
+      <slot name="after-results" />
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/calculatorClient';
+</script>

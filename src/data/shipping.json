@@ -1,0 +1,55 @@
+{
+  "couriers": [
+    {
+      "id": "shiprocket_lite",
+      "name": "Shiprocket Lite (₹0/mo plan)",
+      "monthly_fee_inr": {
+        "value": 0,
+        "verification_status": "VERIFIED",
+        "source_url": "https://www.shiprocket.in/pricing/",
+        "last_verified": "2026-12-14"
+      },
+      "indicative_500g_rate_inr": {
+        "value": 45,
+        "verification_status": "UNVERIFIED",
+        "source_url": "https://www.shiprocket.in/pricing/",
+        "last_verified": "2026-12-14",
+        "note": "UNVERIFIED: Actual rate depends on pickup/delivery pincode zone (A–E), courier partner, and volumetric weight (L×B×H/5000)."
+      }
+    },
+    {
+      "id": "shiprocket_business",
+      "name": "Shiprocket Business (₹199/mo plan)",
+      "monthly_fee_inr": {
+        "value": 199,
+        "verification_status": "VERIFIED",
+        "source_url": "https://www.shiprocket.in/pricing/",
+        "last_verified": "2026-12-14"
+      },
+      "indicative_500g_rate_inr": {
+        "value": 26,
+        "verification_status": "UNVERIFIED",
+        "source_url": "https://www.shiprocket.in/pricing/",
+        "last_verified": "2026-12-14",
+        "note": "UNVERIFIED: Floor Zone A rate starts around ₹20–₹26; rest-of-India rates are higher."
+      }
+    },
+    {
+      "id": "delhivery_one",
+      "name": "Delhivery One",
+      "monthly_fee_inr": {
+        "value": 0,
+        "verification_status": "VERIFIED",
+        "source_url": "https://www.delhivery.com/",
+        "last_verified": "2026-12-14"
+      },
+      "indicative_500g_rate_inr": {
+        "value": 60,
+        "verification_status": "UNVERIFIED",
+        "source_url": "https://www.delhivery.com/",
+        "last_verified": "2026-12-14",
+        "note": "UNVERIFIED: Dynamic rate via Delhivery One rate calculator based on origin/destination pincode, weight, COD & fuel surcharge."
+      }
+    }
+  ]
+}
